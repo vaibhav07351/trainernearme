@@ -159,7 +159,7 @@ jobs:
         env:
           API: https://ironcoach.duckdns.org
           # Must match CORS_ALLOWED_ORIGINS on the server (its default).
-          WEB_ORIGIN: https://ironcoach.expo.app
+          WEB_ORIGIN: https://trainernearme.expo.app
         run: |
           set -euo pipefail
           healthy=0

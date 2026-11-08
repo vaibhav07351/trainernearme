@@ -79,7 +79,8 @@ func main() {
 // allowedOrigins returns browser origins allowed by CORS. The mobile app does not need CORS;
 // this only matters for the Expo web build. Localhost is allowed outside production.
 func allowedOrigins() []string {
-	origins := splitList(envOr("CORS_ALLOWED_ORIGINS", "https://ironcoach.expo.app"))
+	// The web app moved to trainernearme.expo.app; the old address stays allowed for old links.
+	origins := splitList(envOr("CORS_ALLOWED_ORIGINS", "https://trainernearme.expo.app,https://ironcoach.expo.app"))
 	if os.Getenv("ENV") != "production" {
 		origins = append(origins, "http://localhost:8081", "http://localhost:8080")
 	}
