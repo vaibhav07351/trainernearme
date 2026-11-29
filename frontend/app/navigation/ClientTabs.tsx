@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../contexts/ThemeContext';
 import AccountScreen from '../screens/AccountScreen';
@@ -17,7 +18,8 @@ const icons: Record<keyof ClientTabParamList, TabIcon> = {
 /** Client Today and account. */
 export function ClientTabs(): React.JSX.Element {
   const theme = useTheme();
-  const screenOptions = useMemo(() => tabScreenOptions<ClientTabParamList>(theme, icons), [theme]);
+  const { bottom } = useSafeAreaInsets();
+  const screenOptions = useMemo(() => tabScreenOptions<ClientTabParamList>(theme, icons, bottom), [theme, bottom]);
   return (
     <Tab.Navigator screenOptions={screenOptions} screenListeners={tabListeners}>
       <Tab.Screen name="Home" component={ClientTodayScreen} options={{ title: 'Today', headerShown: false }} />

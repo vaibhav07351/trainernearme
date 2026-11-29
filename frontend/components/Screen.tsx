@@ -4,6 +4,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { Spacing, webScrollFix } from '@/constants/theme';
 import { useTheme, useThemedStyles, type Theme } from '../app/contexts/ThemeContext';
+import { useBottomSafeInset } from '../app/hooks/useBottomSafeInset';
+import { PinnedFooter } from './PinnedFooter';
 
 type Props = {
   children: ReactNode;
@@ -43,6 +45,8 @@ export function Screen({
   const styles = useThemedStyles(makeStyles);
   const edges: Edge[] = noHeader && !hero ? ['top', 'left', 'right'] : ['left', 'right'];
   const padding = padded ? styles.padded : undefined;
+  // Pinned content must clear the home indicator / Android navigation bar (edge-to-edge).
+  const bottomInset = useBottomSafeInset();
 
   return (
     <SafeAreaView style={styles.root} edges={edges}>
@@ -67,9 +71,9 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.fill, padding, contentStyle]}>{children}</View>
+        <View style={[styles.fill, padding, footer ? null : { paddingBottom: bottomInset }, contentStyle]}>{children}</View>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <PinnedFooter>{footer}</PinnedFooter> : null}
     </SafeAreaView>
   );
 }
@@ -90,14 +94,5 @@ const makeStyles = ({ colors }: Theme) =>
     padded: {
       paddingHorizontal: Spacing.medium,
       paddingTop: Spacing.medium,
-    },
-    footer: {
-      paddingHorizontal: Spacing.medium,
-      paddingTop: Spacing.small + Spacing.xs,
-      paddingBottom: Spacing.medium,
-      backgroundColor: colors.bg,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.separator,
-      gap: Spacing.xs,
     },
   });

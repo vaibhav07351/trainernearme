@@ -52,6 +52,19 @@ func TestComputeSummary(t *testing.T) {
 		}
 	})
 
+	t.Run("logged today is never slipping", func(t *testing.T) {
+		// One workout this week scores low, but the client trained today.
+		s := computeSummary("t1", "", []string{"2026-10-15"}, nil, now, ist)
+		if s.AtRisk {
+			t.Fatalf("a client who logged today should not be at risk: %+v", s)
+		}
+		// A meal logged today counts as activity too.
+		s = computeSummary("t1", "", nil, []string{"2026-10-15"}, now, ist)
+		if s.AtRisk {
+			t.Fatalf("a client who logged a meal today should not be at risk: %+v", s)
+		}
+	})
+
 	t.Run("score capped at 100", func(t *testing.T) {
 		days := []string{"2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18"}
 		s := computeSummary("t1", "", days, days, now, ist)

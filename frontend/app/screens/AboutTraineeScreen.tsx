@@ -1,48 +1,56 @@
-import React, { useMemo } from 'react';
-import { createMaterialTopTabNavigator, type MaterialTopTabNavigationOptions } from '@react-navigation/material-top-tabs';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { useTheme } from '../contexts/ThemeContext';
+import { SegmentedControl, type SegmentOption } from '@/components/SegmentedControl';
+import { Spacing } from '@/constants/theme';
+import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import AboutDetailsScreen from './AboutDetailsScreen';
 import FitnessTestScreen from './FitnessTestScreen';
 import HealthQuestionnaireScreen from './HealthQuestionnaireScreen';
 
-const Tab = createMaterialTopTabNavigator();
+type ProfilePart = 'about' | 'fitness' | 'health';
 
-/** Profile, assessments and health questionnaire of the current client record. */
+const PARTS: SegmentOption<ProfilePart>[] = [
+  { value: 'about', label: 'About' },
+  { value: 'fitness', label: 'Fitness test' },
+  { value: 'health', label: 'Health' },
+];
+
+/**
+ * Profile, assessments and health questionnaire of the current client record. Uses the same
+ * segmented control as the app's other in-screen switches (exercise Track / History / Graph), so
+ * the Profile section does not stack a second, differently styled tab bar under the section tabs.
+ */
 export default function AboutTraineeScreen(): React.JSX.Element {
-  const { colors } = useTheme();
-  const screenOptions = useMemo<MaterialTopTabNavigationOptions>(
-    () => ({
-      tabBarActiveTintColor: colors.tint,
-      tabBarInactiveTintColor: colors.textSecondary,
-      tabBarIndicatorStyle: { backgroundColor: colors.accent, height: 3, borderRadius: 2 },
-      tabBarLabelStyle: { fontSize: 13, fontWeight: '600', textTransform: 'none' },
-      tabBarStyle: { backgroundColor: colors.bg, elevation: 0, shadowOpacity: 0 },
-      sceneStyle: { backgroundColor: colors.bg },
-    }),
-    [colors]
-  );
+  const styles = useThemedStyles(makeStyles);
+  const [part, setPart] = useState<ProfilePart>('about');
 
   return (
-    <Tab.Navigator screenOptions={screenOptions}>
-      <Tab.Screen
-        name="About"
-        component={AboutDetailsScreen}
-        options={{ tabBarIcon: ({ color }) => <MaterialCommunityIcons name="account" size={19} color={color} /> }}
-      />
-      <Tab.Screen
-        name="Fitness Test"
-        component={FitnessTestScreen}
-        options={{ tabBarIcon: ({ color }) => <MaterialCommunityIcons name="weight-lifter" size={19} color={color} /> }}
-      />
-      <Tab.Screen
-        name="Health"
-        component={HealthQuestionnaireScreen}
-        options={{
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="clipboard-pulse-outline" size={19} color={color} />,
-        }}
-      />
-    </Tab.Navigator>
+    <View style={styles.root}>
+      <View style={styles.switcher}>
+        <SegmentedControl options={PARTS} value={part} onChange={setPart} accessibilityLabel="Profile section" />
+      </View>
+      <View style={styles.body}>
+        {part === 'about' ? <AboutDetailsScreen /> : null}
+        {part === 'fitness' ? <FitnessTestScreen /> : null}
+        {part === 'health' ? <HealthQuestionnaireScreen /> : null}
+      </View>
+    </View>
   );
 }
+
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    switcher: {
+      paddingHorizontal: Spacing.medium,
+      paddingTop: Spacing.medium,
+    },
+    body: {
+      flex: 1,
+      minHeight: 0,
+    },
+  });

@@ -9,10 +9,10 @@ import { PressableScale } from './PressableScale';
 
 /**
  * primary: gold, the one main action on a screen. secondary: tinted, supporting actions.
- * ghost: text only. danger: destructive. onBrand: solid, for use on hero blocks (navy in light,
+ * ghost: text only. danger: destructive. dangerGhost: a quiet destructive link (red text only). onBrand: solid, for use on hero blocks (navy in light,
  * white in dark).
  */
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'onBrand';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerGhost' | 'onBrand';
 type Size = 'regular' | 'small';
 
 type Props = {
@@ -77,6 +77,8 @@ function foreground(variant: Variant, colors: Theme['colors']): string {
       return colors.tint;
     case 'danger':
       return colors.onDanger;
+    case 'dangerGhost':
+      return colors.danger;
     case 'onBrand':
       return colors.onBrandAction;
   }
@@ -103,6 +105,10 @@ const makeStyles = ({ colors }: Theme) =>
       backgroundColor: colors.tintSoft,
     },
     ghost: {
+      backgroundColor: 'transparent',
+      minHeight: TouchTarget,
+    },
+    dangerGhost: {
       backgroundColor: 'transparent',
       minHeight: TouchTarget,
     },

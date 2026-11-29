@@ -6,11 +6,11 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
+import { DateField } from '@/components/DateField';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { SectionHeader } from '@/components/SectionHeader';
-import { TextField } from '@/components/TextField';
 import { Spacing, webScrollFix } from '@/constants/theme';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { useLengthUnit } from '../hooks/useLengthUnit';
@@ -19,7 +19,7 @@ import { compareProgress } from '../services/progressService';
 import type { RootStackParamList } from '../types/navigation';
 import type { CompareResult, CompareRow } from '../types/progress';
 import { bodyMetricLabel, formatBodyChange, formatBodyValue, type LengthUnit } from '../utils/bodyMetrics';
-import { addDays, longDateLabel, parseLocalDate, shortDayMonth, todayLocal } from '../utils/date';
+import { addDays, longDateLabel, shortDayMonth, todayLocal } from '../utils/date';
 import { formatScore, formatScoreChange } from '../utils/exerciseFormat';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CompareProgress'>;
@@ -59,7 +59,6 @@ export default function CompareProgressScreen({ route }: Props): React.JSX.Eleme
     [since, today]
   );
   const [from, setFrom] = useState(presets[0].date);
-  const [custom, setCustom] = useState('');
   const [loaded, setLoaded] = useState<CompareResult | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -80,7 +79,7 @@ export default function CompareProgressScreen({ route }: Props): React.JSX.Eleme
 
   // Only the answer for the chosen start date counts; anything else is still loading.
   const result = loaded && loaded.from === from ? loaded : null;
-  const customValid = !!parseLocalDate(custom.trim()) && custom.trim() < today;
+  const isPreset = presets.some((p) => p.date === from);
 
   return (
     <ScrollView style={webScrollFix} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -92,16 +91,17 @@ export default function CompareProgressScreen({ route }: Props): React.JSX.Eleme
           <Chip key={p.label} label={p.label} selected={from === p.date} onPress={() => setFrom(p.date)} />
         ))}
       </View>
-      <TextField
-        label="Or a date (YYYY-MM-DD)"
-        value={custom}
-        onChangeText={setCustom}
-        placeholder="2026-05-17"
-        autoCorrect={false}
-        returnKeyType="done"
-        onSubmitEditing={() => customValid && setFrom(custom.trim())}
-        onBlur={() => customValid && setFrom(custom.trim())}
-        error={custom.trim() && !customValid ? 'Use a past date like 2026-05-17' : undefined}
+      <DateField
+        label="Or pick a date"
+        value={isPreset ? '' : from}
+        placeholder="Any day before today"
+        clearable
+        onChange={(v) => {
+          // Clearing goes back to the first preset. Today would compare a day with itself, so it
+          // keeps the current start date instead.
+          if (!v) setFrom(presets[0].date);
+          else if (v < today) setFrom(v);
+        }}
       />
       <AppText variant="subheading" style={styles.heading}>
         {`${longDateLabel(from)} to today`}

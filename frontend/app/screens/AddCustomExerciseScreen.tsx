@@ -9,9 +9,10 @@ import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { Spacing } from '@/constants/theme';
 import { errorMessage } from '../services/http';
-import { addExercise, renameExercise } from '../services/workoutService';
+import { addExercise, deleteExercise, renameExercise } from '../services/workoutService';
 import type { RootStackParamList } from '../types/navigation';
 import type { ExerciseType } from '../types/workout';
+import { confirmAction } from '../utils/confirm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddCustomExercise'>;
 
@@ -22,7 +23,7 @@ const TYPES: { value: ExerciseType; label: string; hint: string }[] = [
   { value: 'time', label: 'Time only', hint: 'Plank, wall sit' },
 ];
 
-/** Add an exercise to a category (choosing what its sets record), or rename one. */
+/** Add an exercise to a category (choosing what its sets record), or edit one (rename or delete). */
 export default function AddCustomExerciseScreen({ route, navigation }: Props): React.JSX.Element {
   const { traineeId, categoryId, categoryName, exerciseId, currentName } = route.params;
   const [name, setName] = useState(currentName ?? '');
@@ -31,7 +32,7 @@ export default function AddCustomExerciseScreen({ route, navigation }: Props): R
   const [error, setError] = useState<string | null>(null);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: exerciseId ? 'Rename exercise' : `New ${categoryName} exercise` });
+    navigation.setOptions({ title: exerciseId ? 'Edit exercise' : `New ${categoryName} exercise` });
   }, [navigation, exerciseId, categoryName]);
 
   const onSave = async (): Promise<void> => {
@@ -51,11 +52,30 @@ export default function AddCustomExerciseScreen({ route, navigation }: Props): R
     }
   };
 
+  const onDelete = async (): Promise<void> => {
+    if (!exerciseId) return;
+    const ok = await confirmAction({
+      title: `Delete ${currentName ?? 'this exercise'}?`,
+      message: 'It is removed from the list and from past logs.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
+    setSaving(true);
+    try {
+      await deleteExercise(exerciseId, traineeId);
+      navigation.goBack();
+    } catch (e: unknown) {
+      setError(errorMessage(e));
+      setSaving(false);
+    }
+  };
+
   const hint = TYPES.find((t) => t.value === type)?.hint;
 
   return (
     <Screen footer={<Button title="Save" onPress={() => void onSave()} loading={saving} />}>
-      <TextField label="Exercise name" value={name} onChangeText={setName} maxLength={100} autoFocus />
+      <TextField label="Exercise name" value={name} onChangeText={setName} maxLength={100} autoFocus={!exerciseId} />
       {!exerciseId ? (
         <>
           <AppText variant="label" tone="secondary" style={styles.label}>
@@ -74,6 +94,9 @@ export default function AddCustomExerciseScreen({ route, navigation }: Props): R
         </>
       ) : null}
       {error ? <AppText tone="error">{error}</AppText> : null}
+      {exerciseId ? (
+        <Button title="Delete exercise" variant="dangerGhost" icon="trash-outline" onPress={() => void onDelete()} disabled={saving} style={styles.delete} />
+      ) : null}
     </Screen>
   );
 }
@@ -82,4 +105,5 @@ const styles = StyleSheet.create({
   label: { marginBottom: Spacing.small - 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },
   hint: { marginBottom: Spacing.medium },
+  delete: { marginTop: Spacing.large },
 });

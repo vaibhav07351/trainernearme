@@ -117,10 +117,10 @@ export default function AddPackageScreen({ route, navigation }: Props): React.JS
         value={amount}
         onChangeText={setAmount}
         keyboardType="decimal-pad"
-        placeholder="6000"
+        placeholder="e.g. 6000"
         error={errors.amount}
       />
-      <TextField label="Name (optional)" value={name} onChangeText={setName} placeholder="12 sessions" maxLength={80} />
+      <TextField label="Name (optional)" value={name} onChangeText={setName} placeholder="e.g. 12 sessions" maxLength={80} />
 
       <AppText variant="label" tone="secondary" style={styles.label}>
         Starts

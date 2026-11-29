@@ -91,7 +91,7 @@ export function ProgressSummarySection(): React.JSX.Element {
       </AppText>
       <View style={styles.tiles}>
         <StatTile value={data.workout_days_total} label="workout days" />
-        <StatTile value={weightChange ?? '-'} label="weight change, kg" />
+        <StatTile value={weightChange ?? '-'} label="kg change" />
         <StatTile value={data.this_month.prs} label="PRs this month" />
       </View>
 

@@ -24,6 +24,8 @@ export type Palette = {
   text: string;
   textSecondary: string;
   textMuted: string;
+  /** Input hints: clearly lighter than typed text, so an example never reads as a filled value. */
+  placeholder: string;
   /** Interactive color: links, icons, selected states (navy in light, gold in dark). */
   tint: string;
   /** Content drawn on top of `tint`. */
@@ -66,6 +68,7 @@ const light: Palette = {
   text: '#0E1526',
   textSecondary: '#4E576B',
   textMuted: '#646C7F',
+  placeholder: '#8B92A3',
   tint: '#07173D',
   onTint: '#FFFFFF',
   tintSoft: '#E3E8F4',
@@ -99,6 +102,7 @@ const dark: Palette = {
   text: '#F2F4F8',
   textSecondary: '#AEB6C8',
   textMuted: '#8B95AA',
+  placeholder: '#6E7890',
   tint: '#FDBF27',
   onTint: '#07173D',
   tintSoft: 'rgba(253, 191, 39, 0.14)',
@@ -163,6 +167,12 @@ export const Radii = {
   xl: 28,
   pill: 999,
 };
+
+/**
+ * Widest the app's content gets. On tablets and wide browser windows the app sits in a centred
+ * column this wide, so rows, forms and cards keep phone-like proportions instead of stretching.
+ */
+export const MaxContentWidth = 680;
 
 /** Minimum touch target (Android guideline 48dp; Apple's is 44pt). */
 export const TouchTarget = 48;

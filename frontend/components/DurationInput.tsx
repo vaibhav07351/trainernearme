@@ -45,7 +45,7 @@ export function DurationInput({ label, value, onChange, hideHours = false }: Pro
               onChangeText={(t) => onChange({ ...value, [p.key]: t.replace(/[^0-9]/g, '').slice(0, p.key === 'h' ? 2 : 2) })}
               keyboardType="number-pad"
               placeholder={p.placeholder}
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.placeholder}
               selectionColor={colors.tint}
               selectTextOnFocus
               maxFontSizeMultiplier={MaxFontScale}

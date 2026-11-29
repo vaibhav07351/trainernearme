@@ -24,10 +24,21 @@ import { fetchMyRating, upsertRating } from '../services/ratingService';
 import { getTrainee } from '../services/traineeService';
 import type { RootStackParamList } from '../types/navigation';
 import type { Trainee } from '../types/trainee';
+import { dobToLocalDate, shortDateLabel } from '../utils/date';
 
 type DetailRow = { label: string; value: string };
 
 const filled = (v?: string | null): string => (v && v.trim() ? v.trim() : '');
+
+/** "male" -> "Male": genders are stored lowercase. */
+const capitalised = (v: string): string => (v ? v.charAt(0).toUpperCase() + v.slice(1) : v);
+
+/** A stored date (YYYY-MM-DD, or DD/MM/YYYY for date of birth) as "7 Mar 1994"; free text stays as typed. */
+const dateText = (v?: string | null): string => {
+  const raw = filled(v);
+  const local = raw ? dobToLocalDate(raw) : null;
+  return local ? shortDateLabel(local) : raw;
+};
 
 /** Profile of the current client record. Trainers can edit, invite and rate the client. */
 export default function AboutDetailsScreen(): React.JSX.Element {
@@ -100,11 +111,11 @@ export default function AboutDetailsScreen(): React.JSX.Element {
     { label: 'Goals', value: filled(trainee.goals) },
     ...(isTrainer ? [{ label: 'Notes (only you see these)', value: filled(trainee.notes) }] : []),
     { label: 'Supplements', value: filled(trainee.active_supplements) },
-    { label: 'Gender', value: filled(trainee.gender) },
-    { label: 'Date of birth', value: filled(trainee.dob) },
+    { label: 'Gender', value: capitalised(filled(trainee.gender)) },
+    { label: 'Date of birth', value: dateText(trainee.dob) },
     { label: 'Height', value: heightCm ? `${heightCm} cm (${heightFt}'${heightIn}")` : '' },
     { label: 'Profession', value: filled(trainee.profession) },
-    { label: 'Start date', value: filled(trainee.start_date) },
+    { label: 'Start date', value: dateText(trainee.start_date) },
     { label: 'Membership', value: filled(trainee.membership_type) },
     { label: 'Emergency contact', value: filled(trainee.emergency_contact) },
     { label: 'Social', value: filled(trainee.social_handle) },

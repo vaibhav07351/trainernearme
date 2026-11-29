@@ -10,10 +10,18 @@ import { haptic } from '../utils/haptics';
 /** An Ionicons base name that has both a filled and an "-outline" variant. */
 export type TabIcon = 'today' | 'people' | 'person-circle';
 
-/** Shared look of both role's tab bars: themed, filled icon on the active tab, stack-style headers. */
+/** Height of the tab bar above the device's bottom inset: room for a 24dp icon and a full label line. */
+const TAB_BAR_HEIGHT = 64;
+
+/**
+ * Shared look of both role's tab bars: themed, filled icon on the active tab, stack-style headers.
+ * The bar is sized explicitly (plus the bottom inset) so labels are never clipped and the bar
+ * always clears the home indicator / Android navigation bar.
+ */
 export function tabScreenOptions<P extends ParamListBase>(
   theme: Theme,
-  icons: Record<keyof P, TabIcon>
+  icons: Record<keyof P, TabIcon>,
+  bottomInset: number
 ): (props: { route: RouteProp<P> }) => BottomTabNavigationOptions {
   const { colors, type } = theme;
   return ({ route }) => ({
@@ -23,8 +31,11 @@ export function tabScreenOptions<P extends ParamListBase>(
     headerTitleAlign: 'left',
     tabBarActiveTintColor: colors.tint,
     tabBarInactiveTintColor: colors.textMuted,
-    tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+    tabBarLabelStyle: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
     tabBarStyle: {
+      height: TAB_BAR_HEIGHT + bottomInset,
+      paddingTop: 4,
+      paddingBottom: bottomInset + 4,
       backgroundColor: colors.surface,
       borderTopColor: colors.separator,
       borderTopWidth: StyleSheet.hairlineWidth,

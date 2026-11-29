@@ -31,7 +31,7 @@ export const TextField = forwardRef<TextInput, Props>(function TextField(
       </AppText>
       <TextInput
         ref={ref}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.placeholder}
         selectionColor={colors.tint}
         cursorColor={colors.tint}
         accessibilityLabel={label}

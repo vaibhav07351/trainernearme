@@ -12,14 +12,14 @@ import { ErrorState } from '@/components/ErrorState';
 import { IconBadge } from '@/components/IconBadge';
 import { IconButton } from '@/components/IconButton';
 import { LoadingState } from '@/components/LoadingState';
+import { PinnedFooter } from '@/components/PinnedFooter';
 import { TextField } from '@/components/TextField';
 import { Spacing, webScrollFix } from '@/constants/theme';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { errorMessage } from '../services/http';
-import { deleteCategory, listCategories, searchExercises } from '../services/workoutService';
+import { listCategories, searchExercises } from '../services/workoutService';
 import type { RootStackParamList } from '../types/navigation';
 import type { Category, Exercise } from '../types/workout';
-import { confirmAction } from '../utils/confirm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutCategories'>;
 
@@ -74,22 +74,6 @@ export default function WorkoutCategoriesScreen({ route, navigation }: Props): R
       void load();
     }, [load])
   );
-
-  const onDelete = async (c: Category): Promise<void> => {
-    const ok = await confirmAction({
-      title: `Delete ${c.name}?`,
-      message: 'Its exercises are removed from the list. Past logs stay.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await deleteCategory(c.id, traineeId);
-      setItems((prev) => prev?.filter((x) => x.id !== c.id) ?? null);
-    } catch (e: unknown) {
-      Toast.show({ type: 'error', text1: 'Not deleted', text2: errorMessage(e) });
-    }
-  };
 
   if (!items) return loadError ? <ErrorState message={loadError} onRetry={() => void load()} /> : <LoadingState />;
 
@@ -160,29 +144,23 @@ export default function WorkoutCategoriesScreen({ route, navigation }: Props): R
               </AppText>
               <IconButton
                 icon="create-outline"
-                accessibilityLabel={`Rename ${item.name}`}
+                accessibilityLabel={`Edit ${item.name}`}
                 onPress={() =>
                   navigation.navigate('AddCustomCategory', { traineeId, categoryId: item.id, currentName: item.name })
                 }
-              />
-              <IconButton
-                icon="trash-outline"
-                tone="danger"
-                accessibilityLabel={`Delete ${item.name}`}
-                onPress={() => void onDelete(item)}
               />
             </View>
           </Card>
         )}
       />
-      <View style={styles.footer}>
+      <PinnedFooter>
         <Button
           title="Add category"
           variant="secondary"
           icon="add"
           onPress={() => navigation.navigate('AddCustomCategory', { traineeId })}
         />
-      </View>
+      </PinnedFooter>
     </View>
   );
 }
@@ -195,12 +173,4 @@ const makeStyles = ({ colors }: Theme) =>
     card: { marginBottom: Spacing.small + 2, paddingVertical: Spacing.small + 2 },
     row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.small },
     flex: { flex: 1, minWidth: 0, marginLeft: Spacing.xs },
-    footer: {
-      paddingHorizontal: Spacing.medium,
-      paddingTop: Spacing.small + 4,
-      paddingBottom: Spacing.medium,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.separator,
-      backgroundColor: colors.bg,
-    },
   });

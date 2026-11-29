@@ -8,11 +8,11 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
+import { DateField } from '@/components/DateField';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { Screen } from '@/components/Screen';
-import { TextField } from '@/components/TextField';
 import { MaxFontScale, Radii, Spacing } from '@/constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme, useThemedStyles, type Theme } from '../contexts/ThemeContext';
@@ -87,7 +87,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
   };
 
   const draftDateError =
-    !parseLocalDate(draftDate) ? 'Use the format YYYY-MM-DD' : isFuture(draftDate) ? 'Date cannot be in the future' : undefined;
+    !parseLocalDate(draftDate) ? 'Pick the assessment date' : isFuture(draftDate) ? 'Date cannot be in the future' : undefined;
 
   const onSave = async (): Promise<void> => {
     if (!tests || draftDateError) {
@@ -156,14 +156,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
       }
     >
       {editing ? (
-        <TextField
-          label="Assessment date"
-          value={draftDate}
-          onChangeText={setDraftDate}
-          placeholder="YYYY-MM-DD"
-          error={draftDateError}
-          autoCorrect={false}
-        />
+        <DateField label="Assessment date" value={draftDate} onChange={setDraftDate} error={draftDateError} />
       ) : hasData ? (
         <View>
           <AppText variant="label" tone="secondary">
@@ -196,9 +189,13 @@ export default function FitnessTestScreen(): React.JSX.Element {
                 <View style={styles.categoryIcon}>
                   <MaterialIcons name={items[0].icon as keyof typeof MaterialIcons.glyphMap} size={18} color={colors.tint} />
                 </View>
-                <AppText variant="subheading" style={styles.categoryTitle} numberOfLines={1}>
+                <AppText variant="subheading" style={styles.categoryTitle} numberOfLines={2}>
                   {category}
                 </AppText>
+              </View>
+              {/* Column labels on their own row, so the category name gets the full width. */}
+              <View style={styles.colHeadRow}>
+                <View style={styles.flex} />
                 <AppText variant="caption" tone="muted" style={styles.colHead}>
                   Try 1
                 </AppText>
@@ -216,7 +213,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
                         value={draft[t.test]?.[field] ?? ''}
                         onChangeText={(v) => setDraft({ ...draft, [t.test]: { ...draft[t.test], [field]: v } })}
                         placeholder="-"
-                        placeholderTextColor={colors.textMuted}
+                        placeholderTextColor={colors.placeholder}
                         selectionColor={colors.tint}
                         maxFontSizeMultiplier={MaxFontScale}
                         accessibilityLabel={`${t.test} ${field === 'result1' ? 'try 1' : 'try 2'}`}
@@ -271,6 +268,10 @@ const makeStyles = ({ colors }: Theme) =>
     categoryTitle: {
       flex: 1,
       minWidth: 0,
+    },
+    colHeadRow: {
+      flexDirection: 'row',
+      gap: Spacing.small,
     },
     colHead: {
       width: 76,

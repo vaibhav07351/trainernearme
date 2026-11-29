@@ -218,3 +218,26 @@ frontend type-check, lint and 129 tests pass; screens checked on web with mock d
   ```
   Then ask Claude to remove the `AddExerciseForm` route from `RootNavigator.tsx` and
   `types/navigation.ts`.
+
+## 10. UX walkthrough fixes: one style, safe areas, tablets (2026-11-29)
+
+Every screen was walked on web (Playwright) as a new trainer and a new client, at 390 px, 320 px
+and tablet 820 px, light and dark, against a throwaway local database. Backend build, vet and
+tests pass; frontend type-check, lint and 138 tests pass.
+
+- [ ] **Deploy the backend** (push; the deploy workflow runs tests). One rule changed: a client
+  who logged anything today is no longer listed as "Slipping" on Today (before, an early-week
+  score put them there even right after a workout). Old app versions keep working.
+- [ ] **Ship the app over the air** (no new native libraries, so no new build is needed), the
+  same way as the last update.
+- [ ] **On a real Android phone (10 minutes), with gesture AND 3-button navigation if you can:**
+  1. Add client, Coach profile, Sell package, onboarding: the bottom button sits fully above the
+     navigation bar (web cannot show this; the fix adds the phone's bottom inset).
+  2. Bottom tab labels (Today, Clients, Account) are not cut off.
+  3. Date of birth / Start date / assessment date open the calendar sheet; "Choose a year" works.
+  4. Coach profile: tap the photo to upload one (replaces the old "Photo link" field).
+  5. A toast (e.g. after saving) appears below the status bar, not under the notch.
+- [ ] **Optional clean-up, if you agree:** `@react-navigation/material-top-tabs`,
+  `react-native-tab-view` and `react-native-pager-view` are no longer used by any screen (the
+  Profile section now uses the app's own switcher). Removing them changes native code, so do it
+  only together with your next store build. Ask Claude to remove them then.

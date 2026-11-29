@@ -13,6 +13,7 @@ import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
+import { PinnedFooter } from '@/components/PinnedFooter';
 import { StarRating } from '@/components/StarRating';
 import { TextField } from '@/components/TextField';
 import { Spacing } from '@/constants/theme';
@@ -24,7 +25,7 @@ import { listDues } from '../services/todayService';
 import type { AdherenceSummary } from '../types/auth';
 import type { RootStackParamList } from '../types/navigation';
 import type { Trainee } from '../types/trainee';
-import { lastLoggedLabel } from '../utils/lastLogged';
+import { lastLoggedLabel, showsAsSlipping } from '../utils/lastLogged';
 import { formatRupees } from '../utils/money';
 
 const FILTERS: { value: TraineeStatusFilter; label: string }[] = [
@@ -140,9 +141,9 @@ export default function TraineeListScreen(): React.JSX.Element {
               {item.name}
             </AppText>
             {week ? (
-              <AppText variant="caption" tone={week.at_risk ? 'error' : 'secondary'} numberOfLines={1}>
+              <AppText variant="caption" tone={showsAsSlipping(week) ? 'error' : 'secondary'} numberOfLines={1}>
                 {lastLoggedLabel(week.last_activity_date)}
-                {week.at_risk ? ', slipping' : ''}
+                {showsAsSlipping(week) ? ', slipping' : ''}
               </AppText>
             ) : item.goals ? (
               <AppText variant="caption" tone="secondary" numberOfLines={1}>
@@ -213,9 +214,9 @@ export default function TraineeListScreen(): React.JSX.Element {
           )
         }
       />
-      <View style={styles.footer}>
+      <PinnedFooter>
         <Button title="Add client" icon="person-add" onPress={() => navigation.navigate('TraineeForm')} />
-      </View>
+      </PinnedFooter>
     </View>
   );
 }
@@ -263,13 +264,5 @@ const makeStyles = ({ colors }: Theme) =>
       flexWrap: 'wrap',
       gap: Spacing.xs + 2,
       marginTop: Spacing.small - 2,
-    },
-    footer: {
-      paddingHorizontal: Spacing.medium,
-      paddingTop: Spacing.small + 4,
-      paddingBottom: Spacing.medium,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.separator,
-      backgroundColor: colors.bg,
     },
   });

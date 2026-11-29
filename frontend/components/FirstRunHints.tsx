@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { Radii, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radii, Spacing } from '@/constants/theme';
 import { useThemedStyles, type Theme } from '../app/contexts/ThemeContext';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -22,7 +23,10 @@ type Props = {
   primaryLabel?: (stepIndex: number, isLast: boolean) => string;
 };
 
-/** A few one-time tips in a sheet at the bottom of the screen. Tapping outside skips them. */
+/**
+ * A few one-time tips in a sheet at the bottom of the screen. Tapping outside skips them. The
+ * sheet only shows while its screen is focused, so a tip that navigates never covers the next screen.
+ */
 export default function FirstRunHints({
   storageKey,
   steps,
@@ -33,6 +37,7 @@ export default function FirstRunHints({
 }: Props): React.JSX.Element | null {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const [step, setStep] = useState(0);
 
   const isLast = step >= steps.length - 1;
@@ -45,7 +50,7 @@ export default function FirstRunHints({
     return isLast ? 'Got it' : 'Next';
   }, [primaryLabel, step, isLast]);
 
-  if (!visible || !current) {
+  if (!visible || !isFocused || !current) {
     return null;
   }
 
@@ -69,7 +74,7 @@ export default function FirstRunHints({
   };
 
   return (
-    <Modal transparent animationType="fade" visible={visible} onRequestClose={() => void finish()}>
+    <Modal transparent animationType="fade" visible onRequestClose={() => void finish()}>
       <Pressable style={styles.backdrop} onPress={() => void finish()} accessibilityLabel="Skip tips">
         <Pressable
           style={[styles.sheet, { paddingBottom: Spacing.large + insets.bottom }]}
@@ -112,6 +117,9 @@ const makeStyles = ({ colors, elevation }: Theme) =>
       justifyContent: 'flex-end',
     },
     sheet: {
+      width: '100%',
+      maxWidth: MaxContentWidth,
+      alignSelf: 'center',
       backgroundColor: colors.surface,
       borderTopLeftRadius: Radii.xl,
       borderTopRightRadius: Radii.xl,

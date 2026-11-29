@@ -34,6 +34,12 @@ const APPEARANCE_OPTIONS: SegmentOption<ThemePreference>[] = [
   { value: 'system', label: 'System' },
 ];
 
+const APPEARANCE_HINTS: Record<ThemePreference, string> = {
+  light: 'Always light, whatever the phone uses.',
+  dark: 'Always dark, easier on the eyes at night.',
+  system: "Follows your phone's light or dark setting.",
+};
+
 const LENGTH_OPTIONS: SegmentOption<LengthUnit>[] = [
   { value: 'in', label: 'Inches' },
   { value: 'cm', label: 'Centimetres' },
@@ -139,7 +145,7 @@ export default function AccountScreen(): React.JSX.Element {
           <View style={styles.profileText}>
             <AppText variant="subheading">Appearance</AppText>
             <AppText variant="caption" tone="secondary">
-              System follows your phone&apos;s setting.
+              {APPEARANCE_HINTS[themePreference.preference]}
             </AppText>
           </View>
         </View>

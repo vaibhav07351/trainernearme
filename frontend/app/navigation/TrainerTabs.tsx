@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../contexts/ThemeContext';
 import AccountScreen from '../screens/AccountScreen';
@@ -19,7 +20,8 @@ const icons: Record<keyof TrainerTabParamList, TabIcon> = {
 /** Trainer home: today's overview, the client list and account. */
 export function TrainerTabs(): React.JSX.Element {
   const theme = useTheme();
-  const screenOptions = useMemo(() => tabScreenOptions<TrainerTabParamList>(theme, icons), [theme]);
+  const { bottom } = useSafeAreaInsets();
+  const screenOptions = useMemo(() => tabScreenOptions<TrainerTabParamList>(theme, icons, bottom), [theme, bottom]);
   return (
     <Tab.Navigator screenOptions={screenOptions} screenListeners={tabListeners}>
       <Tab.Screen name="Home" component={TrainerTodayScreen} options={{ title: 'Today', headerShown: false }} />

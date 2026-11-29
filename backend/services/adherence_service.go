@@ -136,6 +136,9 @@ func computeSummary(traineeID, traineeName string, workoutDateList, dietDateList
 		}
 	}
 	_, trainedToday := workoutDates[localDate(now, loc)]
+	// Anyone who logged something today is not slipping today, whatever the week-to-date score
+	// says (early in the week the score is low for everyone).
+	_, activeToday := merged[localDate(now, loc)]
 
 	return models.AdherenceSummary{
 		TraineeID:       traineeID,
@@ -146,7 +149,7 @@ func computeSummary(traineeID, traineeName string, workoutDateList, dietDateList
 		ExpectedDays:    expected,
 		Score:           score,
 		StreakDays:      computeStreak(merged, now, loc),
-		AtRisk:          score < 50 || missedYesterday,
+		AtRisk:          !activeToday && (score < 50 || missedYesterday),
 		MissedYesterday: missedYesterday,
 
 		LastActivityDate: lastActivity,

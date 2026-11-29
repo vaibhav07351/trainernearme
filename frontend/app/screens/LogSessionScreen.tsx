@@ -85,7 +85,7 @@ export default function LogSessionScreen({ route, navigation }: Props): React.JS
           value={values[f.key] ?? ''}
           onChangeText={(v) => setValues((prev) => ({ ...prev, [f.key]: v }))}
           keyboardType={f.kind === 'number' ? (f.integer ? 'number-pad' : 'decimal-pad') : 'default'}
-          placeholder={f.placeholder}
+          placeholder={`e.g. ${f.placeholder}`}
           maxLength={f.kind === 'number' ? 7 : 120}
         />
       ))}

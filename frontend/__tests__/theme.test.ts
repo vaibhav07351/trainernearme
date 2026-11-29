@@ -35,6 +35,8 @@ const PAIRS: [keyof Palette, keyof Palette, number][] = [
   ['onDanger', 'danger', 4.5],
   ['success', 'surface', 4.5],
   ['warning', 'surface', 4.5],
+  // Placeholders are hints, not content: 3:1 keeps them legible yet clearly lighter than text.
+  ['placeholder', 'surface', 3],
   ['text', 'surfaceMuted', 4.5],
   ['textSecondary', 'surfaceMuted', 4.5],
 ];

@@ -25,7 +25,7 @@ export function CoachLocationFields({ location }: { location: CoachLocation }): 
             onChangeText={(v) => update({ pincode: v })}
             keyboardType="number-pad"
             maxLength={10}
-            placeholder="560001"
+            placeholder="e.g. 560001"
             returnKeyType="search"
             onSubmitEditing={() => void fillFromPincode()}
           />

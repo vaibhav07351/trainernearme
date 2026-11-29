@@ -59,14 +59,14 @@ export default function AddPaymentScreen({ route, navigation }: Props): React.JS
         value={amount}
         onChangeText={setAmount}
         keyboardType="decimal-pad"
-        placeholder="2000"
+        placeholder="e.g. 2000"
         error={error}
       />
       <AppText variant="label" tone="secondary" style={styles.label}>
         Paid on
       </AppText>
       <DayNavigator date={date} onChange={setDate} />
-      <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder="UPI, cash..." maxLength={200} />
+      <TextField label="Note (optional)" value={note} onChangeText={setNote} placeholder="e.g. UPI or cash" maxLength={200} />
     </Screen>
   );
 }

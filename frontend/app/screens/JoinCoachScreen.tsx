@@ -66,7 +66,7 @@ export default function JoinCoachScreen({ navigation }: Props): React.JSX.Elemen
         autoCorrect={false}
         autoComplete="off"
         maxLength={CODE_LENGTH}
-        placeholder="K7M2QX"
+        placeholder="------"
         returnKeyType="done"
         error={error ?? undefined}
         hint={`${normalized.length} of ${CODE_LENGTH} characters`}
@@ -95,7 +95,7 @@ export default function JoinCoachScreen({ navigation }: Props): React.JSX.Elemen
 
       <View style={styles.footerLinks}>
         <Button title="Sign out" variant="ghost" onPress={() => void signOut()} disabled={busy} />
-        <Button title="Delete account" variant="ghost" onPress={() => navigation.navigate('DeleteAccount')} />
+        <Button title="Delete account" variant="dangerGhost" onPress={() => navigation.navigate('DeleteAccount')} />
       </View>
     </Screen>
   );

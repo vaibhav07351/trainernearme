@@ -49,6 +49,7 @@ export function MetricChart({ points, format, scale = 1, decimals = 1, emptyText
   }
 
   const shown = selected !== null ? points[selected] : points[points.length - 1];
+  const single = points.length === 1;
 
   return (
     <View>
@@ -79,13 +80,22 @@ export function MetricChart({ points, format, scale = 1, decimals = 1, emptyText
             style={styles.chart}
           />
         ) : null}
+        {single ? (
+          <View style={styles.single}>
+            <AppText tone="secondary" center>
+              One day so far. Log another day to see the trend.
+            </AppText>
+          </View>
+        ) : null}
       </View>
       <View style={styles.detail} accessibilityLiveRegion="polite">
         <AppText variant="subheading" style={styles.value}>
           {format(shown.value)}
         </AppText>
         <AppText variant="caption" tone="secondary">
-          {selected !== null ? weekdayDateLabel(shown.date) : `Latest, ${weekdayDateLabel(shown.date)}. Tap a point for details.`}
+          {selected !== null || single
+            ? weekdayDateLabel(shown.date)
+            : `Latest, ${weekdayDateLabel(shown.date)}. Tap a point for details.`}
         </AppText>
       </View>
     </View>
@@ -104,4 +114,5 @@ const makeStyles = ({ colors }: Theme) =>
     },
     value: { fontVariant: ['tabular-nums'] },
     empty: { paddingVertical: Spacing.xl },
+    single: { paddingVertical: Spacing.large, paddingHorizontal: Spacing.medium },
   });

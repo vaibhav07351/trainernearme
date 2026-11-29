@@ -138,3 +138,26 @@ export function agoLabel(value: string, now: Date = new Date()): string {
   const y = Math.floor(days / 365);
   return y === 1 ? '1 year ago' : `${y} years ago`;
 }
+
+/** Short date with year for forms and details, e.g. "29 Nov 2026". Unparseable input is returned as is. */
+export function shortDateLabel(value: string): string {
+  const date = parseLocalDate(value);
+  return date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : value;
+}
+
+/**
+ * A client's date of birth as stored (DD/MM/YYYY, the format trainers have always typed) to a
+ * local date YYYY-MM-DD. Also accepts YYYY-MM-DD. Null when it is not a real date.
+ */
+export function dobToLocalDate(value: string): string | null {
+  const v = value.trim();
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(v);
+  const iso = m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v;
+  return parseLocalDate(iso) ? iso : null;
+}
+
+/** A local date YYYY-MM-DD to the stored date-of-birth format DD/MM/YYYY. */
+export function localDateToDob(value: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : value;
+}

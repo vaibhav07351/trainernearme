@@ -37,7 +37,10 @@ export function SwitchRow({ label, value, onValueChange, hint, disabled, style }
         }}
         accessibilityLabel={label}
         trackColor={{ true: colors.tint, false: colors.border }}
-        thumbColor={Platform.OS === 'android' ? (value ? colors.accent : colors.surface) : undefined}
+        // iOS keeps its native white thumb; Android and web get the brand thumb (web would
+        // otherwise fall back to the browser library's teal).
+        thumbColor={Platform.OS === 'ios' ? undefined : value ? colors.accent : colors.surface}
+        {...(Platform.OS === 'web' ? { activeThumbColor: colors.accent } : null)}
         ios_backgroundColor={colors.border}
       />
     </View>

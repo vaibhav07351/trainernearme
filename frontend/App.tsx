@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme as NavTheme } from '@react-navigation/native';
 // Per-weight imports: the package index would bundle all 14 weights.
 import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
@@ -9,7 +9,7 @@ import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sa
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 import { toastConfig } from '@/components/ThemedToast';
@@ -19,7 +19,7 @@ import { useWantsLightStatusBar } from './app/hooks/useLightStatusBar';
 import { RootNavigator } from './app/navigation/RootNavigator';
 import { webLinking } from './app/navigation/webLinking';
 import { loadThemePreference } from './app/services/themePreferenceStore';
-import type { ThemePreference } from '@/constants/theme';
+import { MaxContentWidth, type ThemePreference } from '@/constants/theme';
 
 /** Longest the native splash waits for the brand font before the app starts on the system font. */
 const FONT_TIMEOUT_MS = 3000;
@@ -70,6 +70,9 @@ function ThemedApp(): React.JSX.Element {
   const { colors, scheme } = theme;
 
   const heroOnTop = useWantsLightStatusBar();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const wide = width > MaxContentWidth;
 
   const navigationTheme = useMemo<NavTheme>(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -89,12 +92,23 @@ function ThemedApp(): React.JSX.Element {
 
   return (
     <>
-      {/* Web only: native back is handled by the OS, and native deep links are not configured. */}
-      <NavigationContainer theme={navigationTheme} linking={Platform.OS === 'web' ? webLinking : undefined}>
-        <StatusBar style={heroOnTop || scheme === 'dark' ? 'light' : 'dark'} animated />
-        <RootNavigator />
-      </NavigationContainer>
-      <Toast config={toastConfig} position="top" topOffset={56} visibilityTime={4000} />
+      {/* Tablets and wide windows: one centred column, so every screen keeps phone proportions. */}
+      <View style={[styles.frame, { backgroundColor: colors.bg }]}>
+        <View
+          style={[
+            styles.column,
+            wide ? { borderColor: colors.separator, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth } : null,
+          ]}
+        >
+          {/* Web only: native back is handled by the OS, and native deep links are not configured. */}
+          <NavigationContainer theme={navigationTheme} linking={Platform.OS === 'web' ? webLinking : undefined}>
+            <StatusBar style={heroOnTop || scheme === 'dark' ? 'light' : 'dark'} animated />
+            <RootNavigator />
+          </NavigationContainer>
+        </View>
+      </View>
+      {/* Below the status bar / notch on every phone, not at a fixed offset. */}
+      <Toast config={toastConfig} position="top" topOffset={insets.top + 12} visibilityTime={4000} />
     </>
   );
 }
@@ -126,3 +140,15 @@ export default function App(): React.JSX.Element | null {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  frame: {
+    flex: 1,
+  },
+  column: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+});

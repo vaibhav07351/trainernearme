@@ -52,7 +52,7 @@ export function SetEditor({ rows, onChange }: Props): React.JSX.Element {
             onChangeText={(v) => update(index, 'reps', v)}
             keyboardType="number-pad"
             placeholder="0"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.placeholder}
             selectionColor={colors.tint}
             maxFontSizeMultiplier={MaxFontScale}
             accessibilityLabel={`Set ${index + 1} reps`}
@@ -67,7 +67,7 @@ export function SetEditor({ rows, onChange }: Props): React.JSX.Element {
             onChangeText={(v) => update(index, 'weight', v)}
             keyboardType="decimal-pad"
             placeholder="0"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.placeholder}
             selectionColor={colors.tint}
             maxFontSizeMultiplier={MaxFontScale}
             accessibilityLabel={`Set ${index + 1} weight in kilograms`}

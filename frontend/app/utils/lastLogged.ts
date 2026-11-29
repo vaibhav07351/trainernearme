@@ -18,3 +18,12 @@ export function lastLoggedLabel(lastActivityDate: string | undefined, now: Date 
   const days = daysBetween(lastActivityDate, today);
   return days === null ? 'No logs yet' : `Logged ${days} days ago`;
 }
+
+/**
+ * Whether a client reads as slipping in their record and the client list: at risk and has logged
+ * before. A client with no logs at all has not started yet, so they are shown neutrally ("No logs
+ * yet") rather than flagged red the moment they are added.
+ */
+export function showsAsSlipping(week: { at_risk: boolean; last_activity_date?: string }): boolean {
+  return week.at_risk && !!week.last_activity_date && !!parseLocalDate(week.last_activity_date);
+}

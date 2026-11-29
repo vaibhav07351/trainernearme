@@ -3,7 +3,6 @@ import { Linking, StyleSheet, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import { AppText } from '@/components/AppText';
-import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -12,6 +11,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { IconBadge } from '@/components/IconBadge';
 import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
+import { PhotoPicker } from '@/components/PhotoPicker';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StarRating } from '@/components/StarRating';
@@ -45,6 +45,7 @@ export default function TrainerProfileScreen(): React.JSX.Element {
   const [expertises, setExpertises] = useState<string[]>([]);
   const [hourlyRate, setHourlyRate] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [discoveryVisible, setDiscoveryVisible] = useState(false);
   const markDiscoverable = useCallback(() => setDiscoveryVisible(true), []);
   const location = useCoachLocation(markDiscoverable);
@@ -59,7 +60,8 @@ export default function TrainerProfileScreen(): React.JSX.Element {
       setBio(data.bio || '');
       setSpeciality(data.speciality || '');
       setExpertises(data.expertises?.length ? data.expertises : ['other']);
-      setHourlyRate(data.hourly_rate !== undefined ? String(data.hourly_rate) : '');
+      // No rate is stored as 0; show it as an empty field rather than a "0" that looks typed.
+      setHourlyRate(data.hourly_rate ? String(data.hourly_rate) : '');
       setImageUrl(data.image_url || '');
       setDiscoveryVisible(data.discovery_visible !== false);
       resetLocation({
@@ -83,8 +85,9 @@ export default function TrainerProfileScreen(): React.JSX.Element {
   }, [load]);
 
   const rateText = hourlyRate.trim();
-  const rate = rateText === '' ? undefined : Number(rateText);
-  const rateError = rate !== undefined && (!Number.isFinite(rate) || rate < 0) ? 'Enter a number, e.g. 1500' : undefined;
+  // An emptied field clears the rate (0), matching how an unset rate is shown.
+  const rate = rateText === '' ? 0 : Number(rateText);
+  const rateError = !Number.isFinite(rate) || rate < 0 ? 'Enter a number, e.g. 1500' : undefined;
 
   const onSave = async (): Promise<void> => {
     if (rateError) {
@@ -127,9 +130,11 @@ export default function TrainerProfileScreen(): React.JSX.Element {
   const ratingCount = trainer.rating_count ?? 0;
 
   return (
-    <Screen footer={<Button title="Save profile" icon="checkmark" onPress={() => void onSave()} loading={saving} />}>
+    <Screen
+      footer={<Button title="Save profile" icon="checkmark" onPress={() => void onSave()} loading={saving} disabled={uploading} />}
+    >
       <Card style={styles.header}>
-        <Avatar name={trainer.name} uri={imageUrl || trainer.image_url || undefined} size={88} />
+        <PhotoPicker name={trainer.name} value={imageUrl} onChange={setImageUrl} onUploadingChange={setUploading} size={88} />
         <AppText variant="heading" center style={styles.name}>
           {trainer.name}
         </AppText>
@@ -156,7 +161,7 @@ export default function TrainerProfileScreen(): React.JSX.Element {
       <AppText tone="secondary" style={styles.lead}>
         Clients nearby see this when they look for a coach.
       </AppText>
-      <TextField label="Headline" value={headline} onChangeText={setHeadline} placeholder="Strength coach, 8 years" />
+      <TextField label="Headline" value={headline} onChangeText={setHeadline} placeholder="e.g. Strength coach, 8 years" />
       <TextField
         label="Bio"
         value={bio}
@@ -182,30 +187,15 @@ export default function TrainerProfileScreen(): React.JSX.Element {
         ))}
       </View>
 
-      <TextField label="Speciality (optional)" value={speciality} onChangeText={setSpeciality} placeholder="Hypertrophy, rehab" />
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <TextField
-            label="Hourly rate (rupees)"
-            value={hourlyRate}
-            onChangeText={setHourlyRate}
-            keyboardType="decimal-pad"
-            placeholder="1500"
-            error={rateError}
-          />
-        </View>
-        <View style={styles.flex}>
-          <TextField
-            label="Photo link"
-            value={imageUrl}
-            onChangeText={setImageUrl}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            placeholder="https://"
-          />
-        </View>
-      </View>
+      <TextField label="Speciality (optional)" value={speciality} onChangeText={setSpeciality} placeholder="e.g. Hypertrophy, rehab" />
+      <TextField
+        label="Hourly rate (rupees)"
+        value={hourlyRate}
+        onChangeText={setHourlyRate}
+        keyboardType="decimal-pad"
+        placeholder="e.g. 1500"
+        error={rateError}
+      />
 
       <SectionHeader title="Location" />
       <AppText tone="secondary" style={styles.lead}>
@@ -237,15 +227,13 @@ export default function TrainerProfileScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   header: { alignItems: 'center', paddingVertical: Spacing.large },
-  name: { marginTop: Spacing.small + 4 },
+  name: { marginTop: Spacing.small },
   rating: { alignItems: 'center', marginTop: Spacing.small + 4 },
   ratingMeta: { marginTop: Spacing.xs },
   lead: { marginBottom: Spacing.medium },
   label: { marginBottom: 2 },
   labelHint: { marginBottom: Spacing.small },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: Spacing.small },
-  row: { flexDirection: 'row', gap: Spacing.small },
-  flex: { flex: 1, minWidth: 0 },
   switchCard: { paddingVertical: 0, marginTop: Spacing.medium },
   social: { marginTop: Spacing.medium },
 });

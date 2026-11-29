@@ -18,10 +18,12 @@ type Props = {
   attended: ReadonlySet<string>;
   /** Called with a date when a day is tapped. Omit for a read-only grid. Future days are never tappable. */
   onToggle?: (date: string) => void;
+  /** Word read out by screen readers for a filled day (default "attended"; a date picker uses "selected"). */
+  markedLabel?: string;
 };
 
 /** A month calendar with attended days filled in. */
-export function MonthGrid({ year, month, attended, onToggle }: Props): React.JSX.Element {
+export function MonthGrid({ year, month, attended, onToggle, markedLabel = 'attended' }: Props): React.JSX.Element {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const cells = buildMonthCells(year, month);
@@ -62,7 +64,7 @@ export function MonthGrid({ year, month, attended, onToggle }: Props): React.JSX
                     onToggle?.(date);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${longDateLabel(date)}${isAttended ? ', attended' : ''}${isToday ? ', today' : ''}`}
+                  accessibilityLabel={`${longDateLabel(date)}${isAttended ? `, ${markedLabel}` : ''}${isToday ? ', today' : ''}`}
                   accessibilityState={{ selected: isAttended, disabled: !tappable }}
                   style={({ pressed }) => [
                     styles.day,

@@ -64,7 +64,7 @@ export function Stepper({ label, value, onChange, step, min = 0, max, integer = 
           keyboardType={integer ? 'number-pad' : 'decimal-pad'}
           selectTextOnFocus
           placeholder="0"
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.placeholder}
           selectionColor={colors.tint}
           maxFontSizeMultiplier={MaxFontScale}
           accessibilityLabel={unitLabel ? `${label} in ${unitLabel}` : label}

@@ -1,5 +1,8 @@
 import {
   addDays,
+  dobToLocalDate,
+  localDateToDob,
+  shortDateLabel,
   greetingForHour,
   isFuture,
   packageEndDate,
@@ -77,5 +80,29 @@ describe('packageEndDate', () => {
     expect(weekdayDateLabel('2026-11-01')).toMatch(/Sunday/);
     expect(weekdayDateLabel('2026-11-01')).toMatch(/November/);
     expect(weekdayDateLabel('not-a-date')).toBe('not-a-date');
+  });
+});
+
+describe('date of birth conversion', () => {
+  it('reads the stored DD/MM/YYYY format and plain ISO dates', () => {
+    expect(dobToLocalDate('07/03/1994')).toBe('1994-03-07');
+    expect(dobToLocalDate('7/3/1994')).toBe('1994-03-07');
+    expect(dobToLocalDate('1994-03-07')).toBe('1994-03-07');
+  });
+
+  it('rejects impossible or free-text dates', () => {
+    expect(dobToLocalDate('31/02/1994')).toBeNull();
+    expect(dobToLocalDate('March 1994')).toBeNull();
+    expect(dobToLocalDate('')).toBeNull();
+  });
+
+  it('round-trips to the stored format', () => {
+    expect(localDateToDob('1994-03-07')).toBe('07/03/1994');
+    expect(dobToLocalDate(localDateToDob('2001-12-25'))).toBe('2001-12-25');
+  });
+
+  it('formats a short label and passes through anything unparseable', () => {
+    expect(shortDateLabel('2026-11-29')).toMatch(/29 Nov 2026/);
+    expect(shortDateLabel('soon')).toBe('soon');
   });
 });

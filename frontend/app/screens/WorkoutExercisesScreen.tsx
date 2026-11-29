@@ -2,7 +2,6 @@ import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Toast from 'react-native-toast-message';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -11,14 +10,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { IconButton } from '@/components/IconButton';
 import { LoadingState } from '@/components/LoadingState';
+import { PinnedFooter } from '@/components/PinnedFooter';
 import { TextField } from '@/components/TextField';
 import { Spacing, webScrollFix } from '@/constants/theme';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { errorMessage } from '../services/http';
-import { deleteExercise, listExercises } from '../services/workoutService';
+import { listExercises } from '../services/workoutService';
 import type { RootStackParamList } from '../types/navigation';
 import type { Exercise } from '../types/workout';
-import { confirmAction } from '../utils/confirm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutExercises'>;
 
@@ -53,22 +52,6 @@ export default function WorkoutExercisesScreen({ route, navigation }: Props): Re
     const q = query.trim().toLowerCase();
     return (items ?? []).filter((e) => !q || e.name.toLowerCase().includes(q));
   }, [items, query]);
-
-  const onDelete = async (e: Exercise): Promise<void> => {
-    const ok = await confirmAction({
-      title: `Delete ${e.name}?`,
-      message: 'It is removed from the list and from past logs.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    });
-    if (!ok) return;
-    try {
-      await deleteExercise(e.id, traineeId);
-      setItems((prev) => prev?.filter((x) => x.id !== e.id) ?? null);
-    } catch (err: unknown) {
-      Toast.show({ type: 'error', text1: 'Not deleted', text2: errorMessage(err) });
-    }
-  };
 
   if (!items) return loadError ? <ErrorState message={loadError} onRetry={() => void load()} /> : <LoadingState />;
 
@@ -117,7 +100,7 @@ export default function WorkoutExercisesScreen({ route, navigation }: Props): Re
               </AppText>
               <IconButton
                 icon="create-outline"
-                accessibilityLabel={`Rename ${item.name}`}
+                accessibilityLabel={`Edit ${item.name}`}
                 onPress={() =>
                   navigation.navigate('AddCustomExercise', {
                     traineeId,
@@ -128,24 +111,18 @@ export default function WorkoutExercisesScreen({ route, navigation }: Props): Re
                   })
                 }
               />
-              <IconButton
-                icon="trash-outline"
-                tone="danger"
-                accessibilityLabel={`Delete ${item.name}`}
-                onPress={() => void onDelete(item)}
-              />
             </View>
           </Card>
         )}
       />
-      <View style={styles.footer}>
+      <PinnedFooter>
         <Button
           title="Add exercise"
           variant="secondary"
           icon="add"
           onPress={() => navigation.navigate('AddCustomExercise', { traineeId, categoryId, categoryName })}
         />
-      </View>
+      </PinnedFooter>
     </View>
   );
 }
@@ -157,12 +134,4 @@ const makeStyles = ({ colors }: Theme) =>
     card: { marginBottom: Spacing.small + 2, paddingVertical: Spacing.small + 2 },
     row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
     flex: { flex: 1, minWidth: 0 },
-    footer: {
-      paddingHorizontal: Spacing.medium,
-      paddingTop: Spacing.small + 4,
-      paddingBottom: Spacing.medium,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.separator,
-      backgroundColor: colors.bg,
-    },
   });

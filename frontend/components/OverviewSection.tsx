@@ -24,7 +24,7 @@ import type { AdherenceSummary } from '../app/types/auth';
 import type { FeeSummary } from '../app/types/fees';
 import type { ClientSection } from '../app/types/navigation';
 import { todayLocal } from '../app/utils/date';
-import { lastLoggedLabel } from '../app/utils/lastLogged';
+import { lastLoggedLabel, showsAsSlipping } from '../app/utils/lastLogged';
 import { formatRupees } from '../app/utils/money';
 
 type Props = {
@@ -80,6 +80,7 @@ export function OverviewSection({ onOpenSection }: Props): React.JSX.Element {
 
   const activePackage = fees.packages.find((p) => p.status === 'active' && p.kind === 'sessions');
   const due = fees.due_paise > 0;
+  const slipping = showsAsSlipping(week);
 
   return (
     <ScrollView
@@ -106,14 +107,14 @@ export function OverviewSection({ onOpenSection }: Props): React.JSX.Element {
       </View>
       <View style={styles.activity}>
         <Ionicons
-          name={week.at_risk ? 'alert-circle' : 'time-outline'}
+          name={slipping ? 'alert-circle' : 'time-outline'}
           size={16}
-          color={week.at_risk ? colors.danger : colors.textSecondary}
+          color={slipping ? colors.danger : colors.textSecondary}
           style={styles.activityIcon}
         />
-        <AppText variant="caption" tone={week.at_risk ? 'error' : 'secondary'}>
+        <AppText variant="caption" tone={slipping ? 'error' : 'secondary'} style={styles.flex}>
           {lastLoggedLabel(week.last_activity_date)}
-          {week.at_risk ? ', slipping' : ''}
+          {slipping ? ', slipping' : week.last_activity_date ? '' : '. Log their first session below.'}
         </AppText>
       </View>
 

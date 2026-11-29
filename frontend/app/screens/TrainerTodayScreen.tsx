@@ -32,20 +32,22 @@ import { greetingForHour, weekdayDateLabel } from '../utils/date';
 import { lastLoggedLabel } from '../utils/lastLogged';
 import { formatRupees } from '../utils/money';
 
+// "Add your clients" comes last: its button opens the client form, which also ends the tips.
 const HINT_STEPS = [
   {
-    title: 'Add your clients',
-    body: 'Add a client even if they never install the app. You can log their workouts and attendance yourself.',
+    title: 'Start your day here',
+    body: 'Today shows who trained, who is slipping and who owes fees.',
   },
   {
     title: 'Track fees',
     body: 'Open a client, then Fees, to sell a package and record payments. One tap sends a WhatsApp reminder.',
   },
   {
-    title: 'Start your day here',
-    body: 'Today shows who trained, who is slipping and who owes fees.',
+    title: 'Add your clients',
+    body: 'Add a client even if they never install the app. You can log their workouts and attendance yourself.',
   },
 ];
+const ADD_CLIENT_STEP = HINT_STEPS.length - 1;
 
 /** The trainer's home: who trained, who is slipping, coaching requests and fees due. */
 export default function TrainerTodayScreen(): React.JSX.Element {
@@ -244,11 +246,13 @@ export default function TrainerTodayScreen(): React.JSX.Element {
         visible={showHints}
         onDismiss={() => setShowHints(false)}
         onPrimary={(stepIndex) => {
-          if (stepIndex === 0) {
+          if (stepIndex === ADD_CLIENT_STEP && noClients) {
             navigation.navigate('TraineeForm');
           }
         }}
-        primaryLabel={(stepIndex, isLast) => (stepIndex === 0 ? 'Add client' : isLast ? 'Got it' : 'Next')}
+        primaryLabel={(stepIndex, isLast) =>
+          stepIndex === ADD_CLIENT_STEP && noClients ? 'Add your first client' : isLast ? 'Got it' : 'Next'
+        }
       />
     </>
   );
