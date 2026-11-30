@@ -20,8 +20,16 @@ const GOOGLE_IOS_URL_SCHEME = env(
   'EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME',
   'com.googleusercontent.apps.ironcoach-ios-not-configured'
 );
-// Public legal pages (GitHub Pages). Placeholders until the owner publishes them.
-const LEGAL_BASE_URL = env('EXPO_PUBLIC_LEGAL_BASE_URL', 'https://trainernearme.github.io');
+// Public legal pages, each published as its own Google Site (text lives in docs/legal/).
+const PRIVACY_POLICY_URL = env(
+  'EXPO_PUBLIC_PRIVACY_POLICY_URL',
+  'https://sites.google.com/view/trainernearme-privacy'
+);
+const TERMS_URL = env('EXPO_PUBLIC_TERMS_URL', 'https://sites.google.com/view/trainernearme-terms');
+const DELETE_ACCOUNT_URL = env(
+  'EXPO_PUBLIC_DELETE_ACCOUNT_URL',
+  'https://sites.google.com/view/trainernearme-delete'
+);
 const ANDROID_PACKAGE = 'com.vaibhavbhardwaj.ironcoach';
 
 module.exports = {
@@ -97,9 +105,9 @@ module.exports = {
       googleWebClientId: GOOGLE_WEB_CLIENT_ID,
       googleAndroidClientId: GOOGLE_ANDROID_CLIENT_ID,
       googleIosClientId: GOOGLE_IOS_CLIENT_ID,
-      privacyPolicyUrl: `${LEGAL_BASE_URL}/privacy`,
-      termsUrl: `${LEGAL_BASE_URL}/terms`,
-      deleteAccountUrl: `${LEGAL_BASE_URL}/delete-account`,
+      privacyPolicyUrl: PRIVACY_POLICY_URL,
+      termsUrl: TERMS_URL,
+      deleteAccountUrl: DELETE_ACCOUNT_URL,
       playStoreUrl: `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`,
     },
     updates: {

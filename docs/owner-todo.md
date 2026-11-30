@@ -83,10 +83,21 @@ These come up in Phase 4/5; listed here so nothing is forgotten.
   (`npx eas-cli credentials --platform android`) and, after the first Play upload, the Play App
   Signing key (Play Console, Setup, App signing). Without the second one, sign-in fails only in the
   store build with "not set up for this build".
-- [ ] **Publish the legal pages** at `https://<your-github-username>.github.io/privacy`, `/terms` and
-  `/delete-account`, or set `EXPO_PUBLIC_LEGAL_BASE_URL` for the production EAS profile to wherever
-  you host them. Claude can write the pages on request. The app links to them from sign-in and
-  Account.
+- [x] **Legal pages published on Google Sites** (text in `docs/legal/`):
+  `https://sites.google.com/view/trainernearme-privacy`, `.../trainernearme-terms`,
+  `.../trainernearme-delete`. The app (app.config.js) now links to them; reaches users with the
+  next store build.
+- [ ] **Replace `[SUPPORT EMAIL]`** still showing on the published privacy and delete pages, then
+  publish both sites again.
+- [x] **Trader status declared** for the account (Play Console, Account details now shows Trader).
+- [ ] **Public developer email and phone** (optional, privacy): they are shown globally under
+  "App support". Replace the personal Gmail and mobile in Account details, "Details shown as part
+  of your Play developer profile", with a dedicated support email and ideally a business number.
+- [ ] **Per-app trader status (deadline February 2027).** For each app,
+  on Policy and programs, App content: confirm the app's trader status and add the Terms of
+  Service link `https://sites.google.com/view/trainernearme-terms`. Also paste the privacy URL
+  (App content, Privacy policy) and the delete URL (Data safety, data deletion). If skipped, the
+  app can be removed from Google Play.
 - [ ] **Set the version gate** (optional): when you release a build that requires the new backend,
   set the GitHub variable `MIN_APP_VERSION` to `1.1.0` so older builds show "Update needed".
 - [ ] **Smoke test on the phone** (15 minutes): sign in as a trainer, add a client, create an invite,
