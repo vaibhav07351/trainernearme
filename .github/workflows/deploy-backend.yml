@@ -72,6 +72,7 @@ jobs:
           USDA_API_KEY: ${{ secrets.USDA_API_KEY }}
           MIN_APP_VERSION: ${{ vars.MIN_APP_VERSION }}
           LATEST_APP_VERSION: ${{ vars.LATEST_APP_VERSION }}
+          CRITICAL_UPDATE_AFTER: ${{ vars.CRITICAL_UPDATE_AFTER }}
         run: |
           set -euo pipefail
           required=(MONGODB_URI JWT_SECRET CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET GOOGLE_CLIENT_ID)
@@ -96,6 +97,7 @@ jobs:
             echo "USDA_API_KEY=${USDA_API_KEY:-DEMO_KEY}"
             echo "MIN_APP_VERSION=${MIN_APP_VERSION:-1.0.0}"
             echo "LATEST_APP_VERSION=${LATEST_APP_VERSION:-1.0.0}"
+            echo "CRITICAL_UPDATE_AFTER=${CRITICAL_UPDATE_AFTER:-}"
           } > /tmp/ironcoach.env
 
       - name: Setup SSH

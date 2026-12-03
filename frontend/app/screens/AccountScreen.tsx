@@ -10,6 +10,7 @@ import { Avatar } from '@/components/Avatar';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { CheckForUpdatesCard } from '@/components/CheckForUpdatesCard';
 import { IconBadge } from '@/components/IconBadge';
 import { ListRow } from '@/components/ListRow';
 import { Screen } from '@/components/Screen';
@@ -202,6 +203,7 @@ export default function AccountScreen(): React.JSX.Element {
       </Card>
 
       <SectionHeader title="About" />
+      <CheckForUpdatesCard />
       <ListRow
         leading={<IconBadge name="shield-checkmark-outline" tone="neutral" size={40} />}
         title="Privacy policy"
@@ -226,9 +228,6 @@ export default function AccountScreen(): React.JSX.Element {
           Delete account
         </AppText>
       </Pressable>
-      <AppText variant="caption" tone="muted" center style={styles.version}>
-        TrainerNearMe {config.appVersion}
-      </AppText>
     </Screen>
   );
 }
@@ -267,8 +266,5 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: 'center',
     marginTop: Spacing.small,
-  },
-  version: {
-    marginTop: Spacing.medium,
   },
 });

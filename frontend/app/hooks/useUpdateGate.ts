@@ -1,31 +1,9 @@
-import { useEffect, useState } from 'react';
-
-import { config } from '../config';
-import { fetchAppVersionConfig } from '../services/accountService';
-import { isUpdateRequired } from '../utils/version';
+import { useAppUpdates } from '../contexts/AppUpdatesContext';
 
 /**
- * Asks the server which app versions it supports. Returns true when this build must be updated.
- * Fails open: if the check cannot complete (offline), the app keeps working.
+ * True when this build must be updated before it can be used. AppUpdatesProvider asks the
+ * server at start and on every return to the app, and fails open: offline never blocks.
  */
 export function useUpdateRequired(): boolean {
-  const [required, setRequired] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchAppVersionConfig()
-      .then((cfg) => {
-        if (!cancelled) {
-          setRequired(isUpdateRequired(config.appVersion, cfg.min_supported_version));
-        }
-      })
-      .catch(() => {
-        // Offline or server unreachable: do not block the app.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return required;
+  return useAppUpdates().store.kind === 'required';
 }

@@ -9,15 +9,18 @@ import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sa
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 import { toastConfig } from '@/components/ThemedToast';
+import { UpdateBanner } from '@/components/UpdateBanner';
+import { AppUpdatesProvider, useAppUpdates } from './app/contexts/AppUpdatesContext';
 import { AuthProvider } from './app/contexts/AuthContext';
 import { ThemeProvider, useTheme } from './app/contexts/ThemeContext';
 import { useWantsLightStatusBar } from './app/hooks/useLightStatusBar';
 import { RootNavigator } from './app/navigation/RootNavigator';
 import { webLinking } from './app/navigation/webLinking';
+import { navigationRef, reportRouteChange } from './app/services/currentRoute';
 import { loadThemePreference } from './app/services/themePreferenceStore';
 import { MaxContentWidth, type ThemePreference } from '@/constants/theme';
 
@@ -71,6 +74,9 @@ function ThemedApp(): React.JSX.Element {
 
   const heroOnTop = useWantsLightStatusBar();
   const insets = useSafeAreaInsets();
+  const bannerShown = useAppUpdates().notice !== null;
+  // With the update bar on top, the screens below no longer touch the status bar.
+  const contentInsets = useMemo(() => (bannerShown ? { ...insets, top: 0 } : insets), [bannerShown, insets]);
   const { width } = useWindowDimensions();
   const wide = width > MaxContentWidth;
 
@@ -100,11 +106,20 @@ function ThemedApp(): React.JSX.Element {
             wide ? { borderColor: colors.separator, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth } : null,
           ]}
         >
-          {/* Web only: native back is handled by the OS, and native deep links are not configured. */}
-          <NavigationContainer theme={navigationTheme} linking={Platform.OS === 'web' ? webLinking : undefined}>
-            <StatusBar style={heroOnTop || scheme === 'dark' ? 'light' : 'dark'} animated />
-            <RootNavigator />
-          </NavigationContainer>
+          <UpdateBanner />
+          <SafeAreaInsetsContext.Provider value={contentInsets}>
+            {/* Web only: native back is handled by the OS, and native deep links are not configured. */}
+            <NavigationContainer
+              ref={navigationRef}
+              onReady={reportRouteChange}
+              onStateChange={reportRouteChange}
+              theme={navigationTheme}
+              linking={Platform.OS === 'web' ? webLinking : undefined}
+            >
+              <StatusBar style={(heroOnTop && !bannerShown) || scheme === 'dark' ? 'light' : 'dark'} animated />
+              <RootNavigator />
+            </NavigationContainer>
+          </SafeAreaInsetsContext.Provider>
         </View>
       </View>
       {/* Below the status bar / notch on every phone, not at a fixed offset. */}
@@ -134,7 +149,9 @@ export default function App(): React.JSX.Element | null {
     <SafeAreaProvider>
       <ThemeProvider brandFont={font.loaded} initialPreference={themePreference}>
         <AuthProvider>
-          <ThemedApp />
+          <AppUpdatesProvider>
+            <ThemedApp />
+          </AppUpdatesProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -38,8 +38,12 @@ Settings -> Secrets and variables -> Actions.
   ssh-keyscan -H <your-oracle-vm-ip>
   ```
   Paste the whole output as the secret value.
-- [ ] *(Optional)* **Variables `MIN_APP_VERSION` and `LATEST_APP_VERSION`**: drive the in-app
-  "please update" screen. Leave unset until the new app ships (defaults to 1.0.0).
+- [ ] *(Optional)* **Variables `MIN_APP_VERSION`, `LATEST_APP_VERSION`, `CRITICAL_UPDATE_AFTER`**:
+  drive the in-app update screens. `MIN_APP_VERSION` blocks older builds with "Time to update".
+  `LATEST_APP_VERSION` shows older builds a dismissible "update available" bar: set it to the new
+  version only once that release is live on Play. `CRITICAL_UPDATE_AFTER` (ISO time, e.g.
+  `2026-12-03T10:00:00Z`) makes phones running older code install a newer patch at once. Each
+  change needs a backend redeploy. Leave unset until needed (versions default to 1.0.0).
 
 ## 3. Server (Oracle VM)
 

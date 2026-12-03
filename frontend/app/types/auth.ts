@@ -50,6 +50,10 @@ export type Invite = {
 };
 
 export type AppVersionConfig = {
+  /** Older builds are blocked with "Time to update". */
   min_supported_version: string;
+  /** The version live on Play; older builds get a dismissible "update available" bar. */
   latest_version: string;
+  /** ISO time. Phones running code older than this install a newer patch at once ("" = none). */
+  critical_update_after?: string;
 };

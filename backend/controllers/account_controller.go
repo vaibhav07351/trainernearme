@@ -44,11 +44,14 @@ func (ctrl *AccountController) LeaveCoach(c *gin.Context) {
 }
 
 // AppConfig tells the app which versions are supported, so old builds can show a
-// "please update" screen before a breaking change. Public, no auth.
+// "please update" screen before a breaking change, newer store versions are offered, and
+// critical patches install at once. Public, no auth.
 func AppConfig(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"min_supported_version": envOr("MIN_APP_VERSION", "1.0.0"),
 		"latest_version":        envOr("LATEST_APP_VERSION", "1.0.0"),
+		// Patches published after this time are critical for phones running older code.
+		"critical_update_after": envOr("CRITICAL_UPDATE_AFTER", ""),
 	})
 }
 

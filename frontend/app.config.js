@@ -112,6 +112,11 @@ module.exports = {
     },
     updates: {
       url: 'https://u.expo.dev/7067ae90-2994-477c-9616-cc290d9c2d06',
+      // Open with the copy already on the phone; a new patch downloads in the background and is
+      // used from the next launch (the app shows "Update ready - Restart" meanwhile), so a slow
+      // network never holds up opening the app. Native settings: take effect from the next build.
+      checkAutomatically: 'ON_LOAD',
+      fallbackToCacheTimeout: 0,
     },
   },
 };
