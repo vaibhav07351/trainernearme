@@ -261,26 +261,27 @@ tests pass; frontend type-check, lint and 138 tests pass.
 Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
 
 - [x] **1a. Commit and push 1.2.0** (55fb094). Its deploy failed in the tests, so nothing went live.
-- [ ] **1b. Commit and push the fix**: `backend/repositories/upload_repository.go` **and**
-  `backend/Caddyfile`. The Caddyfile holds MetroWake's address, already live on the server; a deploy
-  without it takes MetroWake offline. The backend must be live before the app: "Start training" calls
-  a new endpoint. Then check, in PowerShell 5.1 (both must say ok):
-  ```powershell
-  curl.exe -s https://ironcoach.duckdns.org/healthz
-  curl.exe -s https://metrowake.duckdns.org/healthz
-  ```
+- [x] **1b. Fix pushed and deployed** (bf30cbe). IronCoach, MetroWake and Snookit all answer ok. Keep the
+  MetroWake block in `backend/Caddyfile`: a deploy without it takes MetroWake offline.
 - [x] **2. Legal pages published** on 2026-12-25 with the new texts and the support email.
 - [x] **3. Build 1.2.0** (version code 25), done on 2026-12-25:
   https://expo.dev/accounts/vaibhav07351/projects/IronCoach/builds/9480db6a-d930-49ab-97e8-d3be81707000
-- [ ] **4. Upload it to Internal testing first** and check on a real phone what a browser cannot show:
+- [x] **4a. 1.2.0 is on Internal testing** (2026-12-25). Each phone must use a Google account in the
+  "My Testers" list and open the join link once:
+  https://play.google.com/apps/internaltest/4700641077735144389
+- [ ] **4b. Check on a real phone** what a browser cannot show:
   1. New Google account: "I want to train", "On my own", log a workout.
   2. "Share this workout" sends a picture to WhatsApp.
   3. Account, Workout reminder: Android asks for permission; the reminder arrives at that hour (easiest
      to pick the next one), and does not arrive on a day already logged.
   4. As a trainer, invite a client. Uninstall the app on the client phone, open the invite link from
      WhatsApp, install from Play: the code is filled in on "With my coach".
-- [ ] **5. Promote to Production** with the release notes in `docs/store-listing.md`.
-- [ ] **6. Replace the store listing the same day**: text and pictures from `docs/store-listing.md`. The
+- [x] **4c. Play Console prepared, nothing public yet** (2026-12-26). Saved in Publishing overview, not
+  sent: the privacy policy link (it still pointed to the August 2025 IronCoach page) and Data safety
+  (new delete link; UPI id and fee records added). Saved as a draft: the whole new store listing.
+- [ ] **5. Promote to Production** with the release notes in `docs/store-listing.md`. This also clears the
+  "App must target Android 16" policy issue, which only looks at Production.
+- [ ] **6. Send the store listing draft and the two App content changes with it.** The
   live one promises coach search and blood tests, which the app does not have; that can get it removed,
   so do not leave it for later.
 - [ ] **7. Once 1.2.0 is live on Play:** set the GitHub variable `LATEST_APP_VERSION` to `1.2.0` and run
