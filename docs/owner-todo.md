@@ -266,24 +266,17 @@ Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
 - [x] **2. Legal pages published** on 2026-12-25 with the new texts and the support email.
 - [x] **3. Build 1.2.0** (version code 25), done on 2026-12-25:
   https://expo.dev/accounts/vaibhav07351/projects/IronCoach/builds/9480db6a-d930-49ab-97e8-d3be81707000
-- [x] **4a. 1.2.0 is on Internal testing** (2026-12-25). Each phone must use a Google account in the
-  "My Testers" list and open the join link once:
-  https://play.google.com/apps/internaltest/4700641077735144389
-- [ ] **4b. Check on a real phone** what a browser cannot show:
-  1. New Google account: "I want to train", "On my own", log a workout.
-  2. "Share this workout" sends a picture to WhatsApp.
-  3. Account, Workout reminder: Android asks for permission; the reminder arrives at that hour (easiest
+- [x] **4. Production release sent to Google** on 2026-12-26, full rollout, together with the new store
+  listing, the new privacy policy link and the updated Data safety answers (UPI id and fee records). The
+  app icon and banner are labelled as made with AI, because the logo came from ChatGPT.
+- [ ] **5. Check on a real phone after updating.** A browser cannot show these:
+  1. "Share this workout" sends a picture to WhatsApp.
+  2. Account, Workout reminder: Android asks for permission; the reminder arrives at that hour (easiest
      to pick the next one), and does not arrive on a day already logged.
-  4. As a trainer, invite a client. Uninstall the app on the client phone, open the invite link from
-     WhatsApp, install from Play: the code is filled in on "With my coach".
-- [x] **4c. Play Console prepared, nothing public yet** (2026-12-26). Saved in Publishing overview, not
-  sent: the privacy policy link (it still pointed to the August 2025 IronCoach page) and Data safety
-  (new delete link; UPI id and fee records added). Saved as a draft: the whole new store listing.
-- [ ] **5. Promote to Production** with the release notes in `docs/store-listing.md`. This also clears the
-  "App must target Android 16" policy issue, which only looks at Production.
-- [ ] **6. Send the store listing draft and the two App content changes with it.** The
-  live one promises coach search and blood tests, which the app does not have; that can get it removed,
-  so do not leave it for later.
+  3. As a trainer, invite a client. On a phone without the app, open the invite link from WhatsApp and
+     install from Play: the code is filled in on "With my coach".
+- [ ] **6. Check Play Console, Policy status** once 1.2.0 is live: "App must target Android 16" should be
+  gone. Version 1.2.0 targets it on both Production and Internal testing.
 - [ ] **7. Once 1.2.0 is live on Play:** set the GitHub variable `LATEST_APP_VERSION` to `1.2.0` and run
   the deploy workflow again, so older installs see "update available".
 - [ ] **8. Show it to 10 trainers** (steps and message in `docs/store-listing.md`). This is what brings
