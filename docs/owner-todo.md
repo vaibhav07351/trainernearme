@@ -292,10 +292,10 @@ Existing coaches keep their current setting.
 Done in the repo: Go module, imports, program name, photo folder, storage keys, app link prefix, docs.
 Build, vet, backend tests (with `-race`), type-check, lint and 167 app tests pass.
 
-- [ ] **1. Commit and push** the rename.
-- [ ] **2. Rename the GitHub repo** to `trainernearme` (repo page, Settings, Repository name). GitHub
+- [x] **1. Commit and push** the rename.
+- [x] **2. Rename the GitHub repo** to `trainernearme` (repo page, Settings, Repository name). GitHub
   forwards the old link, and secrets and variables stay.
-- [ ] **3. Rename the folders** with VS Code, Claude and terminals closed. The script also fixes the key
+- [x] **3. Rename the folders** with VS Code, Claude and terminals closed. The script also fixes the key
   path in metrowake, trading, snooker and platform, and points git at the new repo name:
   `../plans/2026-12-26-rename-to-trainernearme/rename-folders.ps1`
 - [ ] **4. Create `trainernearme` on duckdns.org** pointing to 140.245.8.153. Then ask Claude to make the
