@@ -18,7 +18,7 @@ snookit.duckdns.org {
 	}
 }
 
-# MetroWake (the agla repo, its own compose project): share API, trip viewer and privacy page.
+# MetroWake (the metrowake repo, its own compose project): share API, trip viewer and privacy page.
 metrowake.duckdns.org {
 	encode gzip
 	reverse_proxy metrowake-api:8080 {
