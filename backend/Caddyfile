@@ -17,3 +17,11 @@ snookit.duckdns.org {
 		header_up X-Forwarded-For {remote_host}
 	}
 }
+
+# MetroWake (the agla repo, its own compose project): share API, trip viewer and privacy page.
+metrowake.duckdns.org {
+	encode gzip
+	reverse_proxy metrowake-api:8080 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

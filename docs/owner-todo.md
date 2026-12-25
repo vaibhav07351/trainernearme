@@ -90,7 +90,7 @@ These come up in Phase 4/5; listed here so nothing is forgotten.
   `https://sites.google.com/view/trainernearme-privacy`, `.../trainernearme-terms`,
   `.../trainernearme-delete`. The app (app.config.js) now links to them; reaches users with the
   next store build.
-- [ ] **Replace `[SUPPORT EMAIL]`** still showing on the published privacy and delete pages, then
+- [x] **Replace `[SUPPORT EMAIL]`** still showing on the published privacy and delete pages, then
   publish both sites again.
 - [x] **Trader status declared** for the account (Play Console, Account details now shows Trader).
 - [ ] **Public developer email and phone** (optional, privacy): they are shown globally under
@@ -260,20 +260,18 @@ tests pass; frontend type-check, lint and 138 tests pass.
 
 Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
 
-- [ ] **1. Commit and push.** The push deploys the backend. It must be live before the app: "Start
-  training" calls a new endpoint (`POST /me/solo`). Old app versions keep working. Then check, in
-  PowerShell 5.1:
+- [x] **1a. Commit and push 1.2.0** (55fb094). Its deploy failed in the tests, so nothing went live.
+- [ ] **1b. Commit and push the fix**: `backend/repositories/upload_repository.go` **and**
+  `backend/Caddyfile`. The Caddyfile holds MetroWake's address, already live on the server; a deploy
+  without it takes MetroWake offline. The backend must be live before the app: "Start training" calls
+  a new endpoint. Then check, in PowerShell 5.1 (both must say ok):
   ```powershell
   curl.exe -s https://ironcoach.duckdns.org/healthz
+  curl.exe -s https://metrowake.duckdns.org/healthz
   ```
-- [ ] **2. Publish the three legal pages again** from `docs/legal/` (all three changed). Put a real
-  address in place of `[SUPPORT EMAIL]`.
-- [ ] **3. Build 1.2.0.** A new build is needed (three new native libraries); an over-the-air update
-  does not reach 1.1.0.
-  ```powershell
-  cd "D:\Project Apps\ironcoach\ironcoach\frontend"
-  npx eas-cli build --profile production --platform android
-  ```
+- [x] **2. Legal pages published** on 2026-12-25 with the new texts and the support email.
+- [x] **3. Build 1.2.0** (version code 25), done on 2026-12-25:
+  https://expo.dev/accounts/vaibhav07351/projects/IronCoach/builds/9480db6a-d930-49ab-97e8-d3be81707000
 - [ ] **4. Upload it to Internal testing first** and check on a real phone what a browser cannot show:
   1. New Google account: "I want to train", "On my own", log a workout.
   2. "Share this workout" sends a picture to WhatsApp.

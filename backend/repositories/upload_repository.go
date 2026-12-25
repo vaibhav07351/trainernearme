@@ -9,6 +9,7 @@ import (
 	"path"
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/cloudinary/cloudinary-go"
 	"github.com/cloudinary/cloudinary-go/api/uploader"
@@ -19,8 +20,10 @@ type ImageRepository struct {
 	cloudName  string
 }
 
-// Constructor for ImageRepository
-func NewImageRepository() *ImageRepository {
+// sharedImageRepository builds the Cloudinary client on first use, after the env is loaded. One is
+// enough for the process, and the library writes a package global while creating a client, so two
+// must never be created at the same time.
+var sharedImageRepository = sync.OnceValue(func() *ImageRepository {
 	cloudName := os.Getenv("CLOUDINARY_CLOUD_NAME")
 	apiKey := os.Getenv("CLOUDINARY_API_KEY")
 	apiSecret := os.Getenv("CLOUDINARY_API_SECRET")
@@ -34,7 +37,10 @@ func NewImageRepository() *ImageRepository {
 		cloudinary: cld,
 		cloudName:  cloudName,
 	}
-}
+})
+
+// NewImageRepository returns the shared image repository.
+func NewImageRepository() *ImageRepository { return sharedImageRepository() }
 
 // UploadToCloud uploads an image to Cloudinary. The caller's context bounds the request.
 func (r *ImageRepository) UploadToCloud(ctx context.Context, file io.Reader) (string, error) {
