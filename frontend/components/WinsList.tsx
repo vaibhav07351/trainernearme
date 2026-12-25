@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { PREvent } from '../app/types/progress';
 import { relativeDayLabel } from '../app/utils/date';
-import { formatScore } from '../app/utils/exerciseFormat';
+import { formatRecord, formatScore } from '../app/utils/exerciseFormat';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { IconBadge } from './IconBadge';
@@ -27,7 +27,7 @@ export function WinsList({ wins, onOpen }: Props): React.JSX.Element | null {
             key={`${w.trainee_id}-${w.exercise_id}-${w.date}`}
             leading={w.trainee_name ? <Avatar name={w.trainee_name} /> : <IconBadge name="trophy" tone="accent" />}
             title={`${name}: new PR`}
-            subtitle={`${w.exercise}, ${formatScore(w.kind, w.value)} (was ${formatScore(w.kind, w.previous)}), ${relativeDayLabel(w.date).toLowerCase()}`}
+            subtitle={`${w.exercise}, ${formatRecord(w.kind, w.value)} (was ${formatScore(w.kind, w.previous)}), ${relativeDayLabel(w.date).toLowerCase()}`}
             accessibilityLabel={`Open ${name}'s progress`}
             onPress={() => onOpen(w.trainee_id, name)}
           />

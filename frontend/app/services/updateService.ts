@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import type { AppVersionConfig } from '../types/auth';
 import { isSnoozeActive, SNOOZE_MS } from '../utils/version';
+import { withTimeout } from '../utils/withTimeout';
 import { fetchAppVersionConfig } from './accountService';
 
 /**
@@ -32,22 +33,6 @@ export async function loadVersionConfig(): Promise<AppVersionConfig | null> {
     console.warn('version config not loaded', e instanceof Error ? e.message : String(e));
     return null;
   }
-}
-
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`patch check timed out after ${ms}ms`)), ms);
-    work.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
-      }
-    );
-  });
 }
 
 /**

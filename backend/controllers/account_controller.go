@@ -11,10 +11,11 @@ import (
 
 type AccountController struct {
 	service *services.AccountService
+	solo    *services.SoloService
 }
 
 func NewAccountController() *AccountController {
-	return &AccountController{service: services.NewAccountService()}
+	return &AccountController{service: services.NewAccountService(), solo: services.NewSoloService()}
 }
 
 // DeleteAccount permanently deletes the signed-in account. The body must contain
@@ -32,6 +33,16 @@ func (ctrl *AccountController) DeleteAccount(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "account deleted"})
+}
+
+// StartSolo gives the signed-in client their own record, so they can train without a coach.
+func (ctrl *AccountController) StartSolo(c *gin.Context) {
+	user, err := ctrl.solo.Start(principal(c))
+	if err != nil {
+		respondError(c, err, "start_failed")
+		return
+	}
+	c.JSON(http.StatusOK, user)
 }
 
 // LeaveCoach unlinks the signed-in client from their coach.

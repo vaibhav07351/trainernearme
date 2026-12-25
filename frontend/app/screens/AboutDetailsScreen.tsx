@@ -24,6 +24,7 @@ import { fetchMyRating, upsertRating } from '../services/ratingService';
 import { getTrainee } from '../services/traineeService';
 import type { RootStackParamList } from '../types/navigation';
 import type { Trainee } from '../types/trainee';
+import { trainsSolo } from '../utils/account';
 import { dobToLocalDate, shortDateLabel } from '../utils/date';
 
 type DetailRow = { label: string; value: string };
@@ -40,7 +41,7 @@ const dateText = (v?: string | null): string => {
   return local ? shortDateLabel(local) : raw;
 };
 
-/** Profile of the current client record. Trainers can edit, invite and rate the client. */
+/** Profile of the current client record. Trainers can edit, invite and rate the client; clients can edit their own details. */
 export default function AboutDetailsScreen(): React.JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const record = useTraineeRecord();
@@ -48,6 +49,7 @@ export default function AboutDetailsScreen(): React.JSX.Element {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const isTrainer = user?.role === 'trainer';
+  const solo = trainsSolo(user);
   const [trainee, setTrainee] = useState<Trainee | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [myScore, setMyScore] = useState(0);
@@ -116,7 +118,7 @@ export default function AboutDetailsScreen(): React.JSX.Element {
     { label: 'Height', value: heightCm ? `${heightCm} cm (${heightFt}'${heightIn}")` : '' },
     { label: 'Profession', value: filled(trainee.profession) },
     { label: 'Start date', value: dateText(trainee.start_date) },
-    { label: 'Membership', value: filled(trainee.membership_type) },
+    ...(solo ? [] : [{ label: 'Membership', value: filled(trainee.membership_type) }]),
     { label: 'Emergency contact', value: filled(trainee.emergency_contact) },
     { label: 'Social', value: filled(trainee.social_handle) },
   ];
@@ -131,19 +133,19 @@ export default function AboutDetailsScreen(): React.JSX.Element {
             {trainee.name}
           </AppText>
           <View style={styles.badges}>
-            <Badge label={trainee.active_status ? 'Active' : 'Inactive'} tone={trainee.active_status ? 'success' : 'warning'} />
+            {solo ? null : (
+              <Badge label={trainee.active_status ? 'Active' : 'Inactive'} tone={trainee.active_status ? 'success' : 'warning'} />
+            )}
             {isTrainer ? (
               <Badge label={trainee.user_id ? 'On app' : 'Not on app yet'} tone={trainee.user_id ? 'brand' : 'neutral'} />
             ) : null}
           </View>
         </View>
-        {isTrainer ? (
-          <IconButton
-            icon="create-outline"
-            accessibilityLabel="Edit client"
-            onPress={() => navigation.navigate('TraineeForm', { traineeId: trainee.id })}
-          />
-        ) : null}
+        <IconButton
+          icon="create-outline"
+          accessibilityLabel={isTrainer ? 'Edit client' : 'Edit my details'}
+          onPress={() => navigation.navigate('TraineeForm', { traineeId: trainee.id })}
+        />
       </Card>
 
       {isTrainer ? (

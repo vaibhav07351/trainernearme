@@ -8,12 +8,14 @@ import FirstRunHints, { hasCompletedFirstRunHints } from '@/components/FirstRunH
 import { ActivityLogButtons } from '@/components/ActivityLogButtons';
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
+import { ClientShortcuts } from '@/components/ClientShortcuts';
 import { ErrorState } from '@/components/ErrorState';
 import { HeroHeader } from '@/components/HeroHeader';
-import { IconBadge, type IconTone } from '@/components/IconBadge';
+import { IconBadge } from '@/components/IconBadge';
 import { ListRow } from '@/components/ListRow';
 import { LoadingState } from '@/components/LoadingState';
 import { RateCoachCard } from '@/components/RateCoachCard';
+import { ReminderOffer } from '@/components/ReminderOffer';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { StatTile } from '@/components/StatTile';
@@ -25,12 +27,13 @@ import { fetchMyAdherence } from '../services/adherenceService';
 import { getFees } from '../services/feesService';
 import { errorMessage } from '../services/http';
 import { getProgress } from '../services/progressService';
+import { refreshReminders } from '../services/reminderService';
 import { listWorkoutLogs } from '../services/workoutService';
 import type { AdherenceSummary } from '../types/auth';
 import type { FeeSummary } from '../types/fees';
 import type { ClientSection, RootStackParamList } from '../types/navigation';
+import { trainsSolo } from '../utils/account';
 import { greetingForHour, todayLocal, weekdayDateLabel } from '../utils/date';
-import { formatRupees } from '../utils/money';
 import { REVIEW_AFTER_WORKOUTS } from '../utils/review';
 
 const HINT_STEPS = [
@@ -44,23 +47,16 @@ const HINT_STEPS = [
   },
   {
     title: 'Everything else',
-    body: 'History, meals, weight, attendance and fees are one tap away below.',
+    body: 'History, meals, progress and body measurements are one tap away below.',
   },
 ];
 
 type Snapshot = {
   week: AdherenceSummary;
-  fees: FeeSummary;
+  /** Null while training without a coach. */
+  fees: FeeSummary | null;
   latestWeight?: number;
-};
-
-type Shortcut = {
-  section: ClientSection;
-  label: string;
-  detail: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  tone: IconTone;
-  alert?: boolean;
+  hasLogged: boolean;
 };
 
 /** A client's home: today's status, quick logging, streak, weight and shortcuts to their record. */
@@ -76,6 +72,7 @@ export default function ClientTodayScreen(): React.JSX.Element {
   const [showHints, setShowHints] = useState(false);
 
   const traineeId = user?.trainee_id;
+  const solo = trainsSolo(user);
   const hintsKey = `first_run_hints_client_v2_${user?.id ?? ''}`;
 
   const load = useCallback(async () => {
@@ -85,21 +82,27 @@ export default function ClientTodayScreen(): React.JSX.Element {
     try {
       const [week, fees, progress, recent] = await Promise.all([
         fetchMyAdherence(),
-        getFees(traineeId),
+        solo ? null : getFees(traineeId),
         getProgress(traineeId),
         listWorkoutLogs(traineeId, undefined, REVIEW_AFTER_WORKOUTS),
       ]);
       const weights = progress.weight_bmi ?? [];
-      setSnapshot({ week, fees, latestWeight: weights.length > 0 ? weights[weights.length - 1].weight : undefined });
+      setSnapshot({
+        week,
+        fees,
+        latestWeight: weights.length > 0 ? weights[weights.length - 1].weight : undefined,
+        hasLogged: recent.length > 0,
+      });
       setLoadError(null);
       setShowHints(!(await hasCompletedFirstRunHints(hintsKey)));
+      void refreshReminders(week.trained_today);
       void askForReview({ workoutCount: recent.length, trainedToday: week.trained_today });
     } catch (e: unknown) {
       setLoadError(errorMessage(e));
     } finally {
       setRefreshing(false);
     }
-  }, [traineeId, hintsKey, askForReview]);
+  }, [traineeId, solo, hintsKey, askForReview]);
 
   useFocusEffect(
     useCallback(() => {
@@ -120,37 +123,8 @@ export default function ClientTodayScreen(): React.JSX.Element {
     return loadError ? <ErrorState message={loadError} onRetry={() => void load()} /> : <LoadingState />;
   }
 
-  const { week, fees, latestWeight } = snapshot;
-  const activePackage = fees.packages.find((p) => p.status === 'active' && p.kind === 'sessions');
+  const { week, fees, latestWeight, hasLogged } = snapshot;
   const firstName = user?.name?.split(' ')[0] || 'there';
-
-  const shortcuts: Shortcut[] = [
-    { section: 'workouts', label: 'History', detail: 'Your workouts', icon: 'barbell', tone: 'brand' },
-    { section: 'diet', label: 'Meals', detail: 'Log and review your diet', icon: 'restaurant', tone: 'success' },
-    { section: 'progress', label: 'Progress', detail: 'Records, trends and comparisons', icon: 'trending-up', tone: 'accent' },
-    {
-      section: 'weight',
-      label: 'Body',
-      detail: latestWeight !== undefined ? `Weight ${latestWeight} kg, measurements` : 'Weight and measurements',
-      icon: 'body',
-      tone: 'neutral',
-    },
-    {
-      section: 'attendance',
-      label: 'Attendance',
-      detail: activePackage ? `${activePackage.sessions_left} sessions left in ${activePackage.name}` : 'Sessions with your coach',
-      icon: 'calendar',
-      tone: 'accent',
-    },
-    {
-      section: 'fees',
-      label: 'Fees',
-      detail: fees.due_paise > 0 ? `${formatRupees(fees.due_paise)} due` : 'Nothing due',
-      icon: 'wallet',
-      tone: fees.due_paise > 0 ? 'danger' : 'neutral',
-      alert: fees.due_paise > 0,
-    },
-  ];
 
   return (
     <>
@@ -186,27 +160,27 @@ export default function ClientTodayScreen(): React.JSX.Element {
         </HeroHeader>
 
         <View style={styles.body}>
+          {hasLogged ? <ReminderOffer trainedToday={week.trained_today} /> : null}
           <SectionHeader title="Log a session" style={styles.firstSection} />
           <ActivityLogButtons traineeId={traineeId} />
 
           <SectionHeader title="Your record" />
-          {shortcuts.map((s) => (
-            <ListRow
-              key={s.section}
-              leading={<IconBadge name={s.icon} tone={s.tone} size={40} />}
-              title={s.label}
-              subtitle={s.detail}
-              subtitleTone={s.alert ? 'error' : 'secondary'}
-              accessibilityLabel={`${s.label}. ${s.detail}`}
-              onPress={() => open(s.section)}
-            />
-          ))}
+          <ClientShortcuts latestWeight={latestWeight} fees={fees} onOpen={open} />
 
           {user?.trainer_id ? (
             <View style={styles.rate}>
               <RateCoachCard coachId={user.trainer_id} />
             </View>
-          ) : null}
+          ) : (
+            <View style={styles.rate}>
+              <ListRow
+                leading={<IconBadge name="people" size={40} />}
+                title="Join a coach"
+                subtitle="Got a code from your trainer? Your history comes with you."
+                onPress={() => navigation.navigate('JoinCoach')}
+              />
+            </View>
+          )}
         </View>
       </Screen>
 

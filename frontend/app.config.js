@@ -37,7 +37,7 @@ module.exports = {
     name: 'TrainerNearMe',
     slug: 'IronCoach',
     owner: 'vaibhav07351',
-    version: '1.1.0',
+    version: '1.2.0',
     // Over-the-air updates only reach builds with the same app version, so a JS update can never
     // run on a binary that lacks the native modules it needs.
     runtimeVersion: { policy: 'appVersion' },
@@ -45,7 +45,7 @@ module.exports = {
     icon: './assets/images/trainernearme-icon.png',
     scheme: 'ironcoach',
     userInterfaceStyle: 'automatic',
-    description: 'Free client manager for personal trainers: clients, workouts, diet and progress.',
+    description: 'Free client manager for personal trainers: clients, workouts, diet and progress. Works for training on your own too.',
     primaryColor: '#07173D',
     ios: {
       supportsTablet: false,
@@ -97,6 +97,10 @@ module.exports = {
         },
       ],
       'expo-secure-store',
+      'expo-sharing',
+      // Local workout reminders only; no push messages are sent.
+      ['expo-notifications', { icon: './assets/images/notification-icon.png', color: '#07173D' }],
+      './plugins/with-optional-hardware-features',
       ['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }],
     ],
     extra: {

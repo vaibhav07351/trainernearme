@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Toast from 'react-native-toast-message';
 
@@ -14,17 +14,19 @@ import { useAuth } from '../contexts/AuthContext';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { errorMessage } from '../services/http';
 import { createInvite } from '../services/inviteService';
+import { shareText } from '../services/shareService';
 import type { Invite } from '../types/auth';
 import type { RootStackParamList } from '../types/navigation';
+import { storeLink } from '../utils/shareLinks';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'InviteClient'>;
 
 function inviteMessage(invite: Invite, trainerName: string): string {
   return (
     `Hi! ${trainerName} invited you to TrainerNearMe to track your workouts, meals and progress.\n\n` +
-    `1. Install the app: ${config.playStoreUrl}\n` +
-    `2. Sign in with Google and choose "I'm training with a coach"\n` +
-    `3. Enter code ${invite.code}\n\n` +
+    `1. Install the app: ${storeLink(config.playStoreUrl, 'coach_invite', invite.code)}\n` +
+    `2. Sign in with Google and choose "I want to train"\n` +
+    `3. Join with code ${invite.code}\n\n` +
     'The code works once and expires in 7 days.'
   );
 }
@@ -50,7 +52,8 @@ export default function InviteClientScreen({ route }: Props): React.JSX.Element 
 
   const share = async (current: Invite): Promise<void> => {
     try {
-      await Share.share({ message: inviteMessage(current, user?.name || 'Your coach') });
+      const outcome = await shareText(inviteMessage(current, user?.name || 'Your coach'));
+      if (outcome === 'copied') Toast.show({ type: 'success', text1: 'Invite copied', text2: 'Paste it into a chat with your client.' });
     } catch (e: unknown) {
       console.warn('invite share failed', e instanceof Error ? e.message : String(e));
       Toast.show({ type: 'error', text1: 'Could not open sharing', text2: `Send the code ${current.code} yourself.` });

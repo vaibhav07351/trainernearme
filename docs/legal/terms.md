@@ -5,7 +5,7 @@ Terms of Service
 BODY (copy everything below the line into a text box):
 ------------------------------------------------------------
 
-Effective date: 30 November 2026
+Effective date: 25 December 2026
 
 These terms are an agreement between you and VAIBHAV BHARDWAJ (the "developer", "we", "us"), the publisher of the TrainerNearMe app ("the app"). By creating an account you agree to these terms and to our Privacy Policy. If you do not agree, do not use the app.
 
@@ -15,7 +15,7 @@ You must be 18 or older. You must give accurate information and keep your Google
 
 2. What the app does
 
-TrainerNearMe is a tool for personal trainers ("coaches") to manage clients, packages, fees and attendance, and for clients to log workouts, meals and progress and share them with their coach. Clients can also find coaches who have chosen to appear in search.
+TrainerNearMe is a tool for personal trainers ("coaches") to manage clients, packages, fees and attendance, and for people to log workouts, meals and progress, on their own or shared with their coach.
 
 3. Not medical advice
 

@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { deleteAccount } from '../services/accountService';
 import { errorMessage } from '../services/http';
+import { trainsSolo } from '../utils/account';
 
 const CONFIRM_WORD = 'DELETE';
 
@@ -50,6 +51,11 @@ export default function DeleteAccountScreen(): React.JSX.Element {
             Your coach profile, all your clients and everything logged for them (workouts, meals, weight,
             assessments, photos) will be permanently deleted. Clients who joined through the app keep their login but
             are disconnected from you.
+          </AppText>
+        ) : trainsSolo(user) ? (
+          <AppText style={styles.body}>
+            Your login and everything you logged (workouts, meals, weight, measurements, assessments, photos) will be
+            permanently deleted.
           </AppText>
         ) : (
           <AppText style={styles.body}>

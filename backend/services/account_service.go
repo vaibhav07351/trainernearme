@@ -39,9 +39,10 @@ func NewAccountService() *AccountService {
 //
 //   - Trainer: their profile, every client record and all client data, invites, requests and
 //     ratings. Linked client accounts are unlinked, not deleted.
-//   - Client: their login, requests and the ratings they gave. Their link on the coach's client
-//     record is removed; the coach keeps their own record of the client (disclosed in the
-//     privacy policy).
+//   - Client with a coach: their login, requests and the ratings they gave. Their link on the
+//     coach's client record is removed; the coach keeps their own record of the client
+//     (disclosed in the privacy policy).
+//   - Client training on their own: the above, and their record with everything they logged.
 //
 // The user document is deleted last and every step is idempotent, so a failure part-way can be
 // retried by calling this again with the same (still valid) session.
@@ -91,6 +92,15 @@ func (s *AccountService) deleteTrainerData(p Principal) error {
 }
 
 func (s *AccountService) deleteClientData(p Principal) error {
+	own, err := s.trainees.GetTraineeByUser(p.UserID)
+	if err != nil && !errors.Is(err, mongo.ErrNoDocuments) {
+		return err
+	}
+	if err == nil && own.TrainerID == "" {
+		if err := s.cleaner.deleteTrainees([]string{own.ID}); err != nil {
+			return err
+		}
+	}
 	if err := s.trainees.ReleaseAllForUser(p.UserID); err != nil {
 		return err
 	}
@@ -115,8 +125,8 @@ func (s *AccountService) LeaveCoach(p Principal) error {
 	if !p.IsClient() {
 		return ErrForbidden("only clients can leave a coach")
 	}
-	if p.TraineeID == "" {
-		return ErrConflict("not_linked", "you are not linked to a coach")
+	if !p.HasCoach() {
+		return ErrConflict("not_linked", "you do not have a coach to leave")
 	}
 	// Release the client record first: if unlinking the user then fails, access is already
 	// gone (the record no longer points at this user) and a retry completes the unlink.

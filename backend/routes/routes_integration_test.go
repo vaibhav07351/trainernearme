@@ -323,3 +323,50 @@ func TestIntegrationHTTPDiscoveryRequestsAndSettings(t *testing.T) {
 	code, body = client.do(http.MethodPost, "/progress", map[string]interface{}{"trainee_id": traineeID, "date": "2099-01-01", "weight": 70})
 	mustStatus(t, "future weight", code, http.StatusUnprocessableEntity, body)
 }
+
+func TestIntegrationHTTPSoloTraining(t *testing.T) {
+	if database.DB == nil {
+		t.Skip("MONGODB_TEST_URI not set; skipping integration test")
+	}
+	if err := database.Database().Drop(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	repositories.EnsureIndexes()
+	middlewares.Configure(services.NewAccessService())
+	router, err := NewRouter(RouterConfig{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := createUser(t, "solo@x.com", models.RoleClient)
+	coach := createUser(t, "solo-coach@x.com", models.RoleTrainer)
+	client.router, coach.router = router, router
+
+	code, body := (apiClient{t: t, router: router}).do(http.MethodPost, "/me/solo", nil)
+	mustStatus(t, "solo without sign-in", code, http.StatusUnauthorized, body)
+	code, body = coach.do(http.MethodPost, "/me/solo", nil)
+	mustStatus(t, "solo as trainer", code, http.StatusForbidden, body)
+
+	code, body = client.do(http.MethodPost, "/me/solo", nil)
+	mustStatus(t, "start solo", code, http.StatusOK, body)
+	id, _ := body["trainee_id"].(string)
+	if id == "" || body["needs_invite"] != false {
+		t.Fatalf("start solo body = %v", body)
+	}
+	code, body = client.do(http.MethodPost, "/me/solo", nil)
+	mustStatus(t, "start solo again", code, http.StatusOK, body)
+	if body["trainee_id"] != id {
+		t.Fatalf("second start made a new record: %v", body)
+	}
+
+	today := time.Now().UTC().Format("2006-01-02")
+	code, body = client.do(http.MethodPost, "/workout_logs", map[string]interface{}{
+		"trainee_id": id, "date": today, "activity_type": "cardio", "metrics": map[string]interface{}{"duration_min": 30},
+	})
+	if code >= 300 {
+		t.Fatalf("solo log: %d %v", code, body)
+	}
+	code, body = client.do(http.MethodGet, "/adherence/me", nil)
+	mustStatus(t, "solo adherence", code, http.StatusOK, body)
+	code, body = coach.do(http.MethodGet, "/trainees/"+id, nil)
+	mustStatus(t, "coach reads solo record", code, http.StatusForbidden, body)
+}

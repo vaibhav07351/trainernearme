@@ -121,6 +121,16 @@ func (r *TraineeRepository) GetTraineeByID(id string) (models.Trainee, error) {
 	return trainee, err
 }
 
+// GetTraineeByUser returns the record linked to a client account, or mongo.ErrNoDocuments.
+func (r *TraineeRepository) GetTraineeByUser(userID string) (models.Trainee, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	var trainee models.Trainee
+	err := r.collection.FindOne(ctx, bson.M{"user_id": userID}).Decode(&trainee)
+	return trainee, err
+}
+
 // UpdateFields applies a $set to one trainee. found=false means no trainee has that id.
 // A no-op update (same values) still counts as found.
 func (r *TraineeRepository) UpdateFields(id string, set bson.M) (found bool, err error) {

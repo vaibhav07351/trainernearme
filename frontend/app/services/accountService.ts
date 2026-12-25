@@ -1,9 +1,14 @@
-import type { AppVersionConfig } from '../types/auth';
+import type { AppVersionConfig, PublicUser } from '../types/auth';
 import { http } from './http';
 
 /** Permanently deletes the signed-in account and its data. */
 export function deleteAccount(): Promise<void> {
   return http.delete<void>('/me', { confirm: 'DELETE' });
+}
+
+/** Gives the signed-in client their own record, to train without a coach. Safe to repeat. */
+export function startSolo(): Promise<PublicUser> {
+  return http.post<PublicUser>('/me/solo');
 }
 
 /** Unlinks the signed-in client from their coach. */

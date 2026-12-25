@@ -6,6 +6,7 @@ import Toast from 'react-native-toast-message';
 
 import { ActivityLogButtons } from '@/components/ActivityLogButtons';
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DayNavigator } from '@/components/DayNavigator';
 import { EmptyState } from '@/components/EmptyState';
@@ -19,6 +20,7 @@ import { WorkoutCalendar } from '@/components/WorkoutCalendar';
 import { Spacing, webScrollFix } from '@/constants/theme';
 import { summarizeMetrics } from '../constants/activityFields';
 import { expertiseLabel } from '../constants/expertise';
+import { useAuth } from '../contexts/AuthContext';
 import { useTheme, useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { useTraineeRecord } from '../contexts/TraineeRecordContext';
 import { errorMessage } from '../services/http';
@@ -42,6 +44,7 @@ function splitLogs(logs: WorkoutLog[]): { exercises: WorkoutLog[]; sessions: Wor
 export default function WorkoutLogListScreen(): React.JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const record = useTraineeRecord();
+  const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [date, setDate] = useState(todayLocal());
@@ -181,6 +184,15 @@ export default function WorkoutLogListScreen(): React.JSX.Element {
               ) : null}
             </Card>
           ))}
+          {/* Sharing is the person's own choice, so a coach does not get it for a client. */}
+          {user?.role === 'client' ? (
+            <Button
+              title="Share this workout"
+              icon="share-social-outline"
+              variant="secondary"
+              onPress={() => navigation.navigate('ShareWorkout', { traineeId: record.id, date })}
+            />
+          ) : null}
         </>
       )}
 

@@ -23,13 +23,13 @@ type Step = { kind: 'start' } | { kind: 'createAccount'; idToken: string };
 
 const ROLES: { role: UserRole; title: string; detail: string; icon: 'barbell' | 'body' }[] = [
   { role: 'trainer', title: "I'm a trainer", detail: 'Manage clients, workouts, diet, fees and progress.', icon: 'barbell' },
-  { role: 'client', title: "I'm training with a coach", detail: 'Log workouts and meals; your coach follows along.', icon: 'body' },
+  { role: 'client', title: "I want to train", detail: 'Log workouts, meals and progress, on your own or with your coach.', icon: 'body' },
 ];
 
 const FEATURES: { icon: 'people' | 'wallet' | 'trending-up'; text: string }[] = [
-  { icon: 'people', text: 'Every client, workout and meal in one place' },
-  { icon: 'wallet', text: 'Fees, packages and WhatsApp reminders' },
-  { icon: 'trending-up', text: 'Attendance, streaks and progress at a glance' },
+  { icon: 'trending-up', text: 'Log workouts and meals, and watch your records grow' },
+  { icon: 'people', text: 'Train on your own or with your coach' },
+  { icon: 'wallet', text: 'Trainers: clients, attendance and fees in one place' },
 ];
 
 /**
@@ -126,7 +126,7 @@ export default function SignInScreen(): React.JSX.Element {
             Trainer<AppText variant="largeTitle" style={styles.wordmarkAccent}>NearMe</AppText>
           </AppText>
           <AppText tone="onBrandMuted" center style={styles.tagline}>
-            Find. Train. Get stronger.
+            Train. Track. Get stronger.
           </AppText>
         </Animated.View>
 
@@ -158,7 +158,7 @@ export default function SignInScreen(): React.JSX.Element {
                 disabled={!google.ready}
               />
               <AppText variant="caption" tone="onBrandMuted" center style={styles.fine}>
-                New here? You choose trainer or client on the next step.
+                New here? It is free, and takes a minute to set up.
               </AppText>
             </Animated.View>
           </>

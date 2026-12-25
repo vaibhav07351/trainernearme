@@ -153,7 +153,7 @@ func (s *CoachRequestService) Accept(p Principal, requestID string) (models.Publ
 	}
 	if user.TraineeID != "" {
 		s.cancelRequest(req.ID)
-		return models.PublicUser{}, ErrConflict("already_linked", "this client has already joined another coach")
+		return models.PublicUser{}, ErrConflict("already_linked", "this client has another coach or trains on their own; send them an invite code instead")
 	}
 
 	now := time.Now().UTC()

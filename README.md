@@ -3,7 +3,7 @@
   <img src="./frontend/assets/images/trainernearme-icon.png" alt="TrainerNearMe Banner" width="40" style="margin-left: 10px;" />
 </h1>
 
-> **Find coaches near you** — accountability-first coaching for gym, swimming, badminton, yoga, running, cricket, boxing, MMA, and more.
+> **Client manager for personal trainers, and a free workout log for everyone** - gym, swimming, badminton, yoga, running, cricket, boxing, MMA, and more.
 
 
 [![Go Version](https://img.shields.io/badge/Go-1.19+-00ADD8?logo=go)](https://golang.org/)

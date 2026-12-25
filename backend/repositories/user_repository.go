@@ -128,6 +128,22 @@ func (r *UserRepository) LinkTrainee(userID, traineeID, trainerKey string) (bool
 	return res.ModifiedCount > 0, nil
 }
 
+// SwitchTrainee moves a client from one record to another in one conditional write. Returns false
+// if the client is no longer on the first record.
+func (r *UserRepository) SwitchTrainee(userID, fromID, toID, trainerKey string) (bool, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	res, err := r.collection.UpdateOne(ctx,
+		bson.M{"_id": userID, "role": models.RoleClient, "trainee_id": fromID},
+		bson.M{"$set": bson.M{"trainee_id": toID, "trainer_id": trainerKey, "updated_at": time.Now()}},
+	)
+	if err != nil {
+		return false, err
+	}
+	return res.ModifiedCount > 0, nil
+}
+
 // UnlinkTrainee clears a client's coach link.
 func (r *UserRepository) UnlinkTrainee(userID string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

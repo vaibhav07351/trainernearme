@@ -18,11 +18,8 @@ export type CoachLocation = {
 
 const EMPTY: PlaceParts = { city: '', area: '', pincode: '' };
 
-/**
- * The coach profile's area: typed by hand, looked up from a PIN code or read from GPS. `onFound`
- * runs whenever a lookup fills something in (a located coach usually wants to be discoverable).
- */
-export function useCoachLocation(onFound: () => void): CoachLocation {
+/** The coach profile's area: typed by hand, looked up from a PIN code or read from GPS. */
+export function useCoachLocation(): CoachLocation {
   const [place, setPlace] = useState<PlaceParts>(EMPTY);
   const [locating, setLocating] = useState(false);
   const [lookingUpPin, setLookingUpPin] = useState(false);
@@ -30,19 +27,15 @@ export function useCoachLocation(onFound: () => void): CoachLocation {
   const update = useCallback((changes: Partial<PlaceParts>) => setPlace((prev) => ({ ...prev, ...changes })), []);
 
   /** Merges a lookup result, keeping typed values where the lookup came back empty. */
-  const apply = useCallback(
-    (found: PlaceParts): void => {
-      setPlace((prev) => ({
-        city: found.city || prev.city,
-        area: found.area || prev.area,
-        pincode: found.pincode || prev.pincode,
-        latitude: found.latitude ?? prev.latitude,
-        longitude: found.longitude ?? prev.longitude,
-      }));
-      onFound();
-    },
-    [onFound]
-  );
+  const apply = useCallback((found: PlaceParts): void => {
+    setPlace((prev) => ({
+      city: found.city || prev.city,
+      area: found.area || prev.area,
+      pincode: found.pincode || prev.pincode,
+      latitude: found.latitude ?? prev.latitude,
+      longitude: found.longitude ?? prev.longitude,
+    }));
+  }, []);
 
   const fillFromGps = useCallback(async (): Promise<void> => {
     setLocating(true);

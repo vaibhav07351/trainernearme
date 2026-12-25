@@ -83,12 +83,14 @@ func (s *TraineeService) GetTrainee(p Principal, traineeID string) (models.Train
 }
 
 // UpdateTrainee applies the provided fields. Clients may edit their own profile and health
-// questionnaire; coaching fields (notes, status, membership, assessments) are trainer-only.
+// questionnaire; coaching fields (notes, status, membership, assessments) are trainer-only,
+// unless the client trains on their own and so owns the whole record.
 func (s *TraineeService) UpdateTrainee(p Principal, traineeID string, in models.TraineeInput) error {
-	if _, err := s.access.AuthorizeTrainee(p, traineeID); err != nil {
+	trainee, err := s.access.AuthorizeTrainee(p, traineeID)
+	if err != nil {
 		return err
 	}
-	set, err := traineeFieldsFromInput(in, p.IsTrainer())
+	set, err := traineeFieldsFromInput(in, p.IsTrainer() || trainee.TrainerID == "")
 	if err != nil {
 		return err
 	}
@@ -123,9 +125,9 @@ var trainerOnlyFields = map[string]bool{
 }
 
 // traineeFieldsFromInput validates the provided fields and returns them as a $set document.
-// When the caller is not a trainer, trainer-only fields are dropped (the app may send the whole
+// When the caller does not own the record, trainer-only fields are dropped (the app may send the whole
 // record back; those values are simply never written).
-func traineeFieldsFromInput(in models.TraineeInput, isTrainer bool) (bson.M, error) {
+func traineeFieldsFromInput(in models.TraineeInput, ownsRecord bool) (bson.M, error) {
 	set := bson.M{}
 	texts := []struct {
 		field    string
@@ -218,7 +220,7 @@ func traineeFieldsFromInput(in models.TraineeInput, isTrainer bool) (bson.M, err
 		set["health_questionnaire"] = q
 	}
 
-	if !isTrainer {
+	if !ownsRecord {
 		for field := range set {
 			if trainerOnlyFields[field] {
 				delete(set, field)

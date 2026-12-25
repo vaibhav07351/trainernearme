@@ -31,6 +31,7 @@ func RegisterAuthRoutes(router *gin.Engine) {
 	protected.GET("/me", authController.Me)
 	protected.DELETE("/me", middlewares.RateLimitMiddleware(5, time.Hour, 3), accountController.DeleteAccount)
 	protected.PUT("/me/settings", authController.UpdateSettings)
+	protected.POST("/me/solo", clientOnly, accountController.StartSolo)
 	protected.POST("/me/leave-coach", clientOnly, accountController.LeaveCoach)
 
 	protected.PUT("/auth/onboarding/trainer", trainerOnly, authController.CompleteTrainerOnboarding)

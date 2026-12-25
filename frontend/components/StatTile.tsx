@@ -11,6 +11,8 @@ type Props = {
   label: string;
   /** 'hero' sits on a HeroHeader; 'surface' on a normal card. */
   on?: 'hero' | 'surface';
+  /** Takes more of the row, for the one value with more digits than its neighbours. */
+  wide?: boolean;
   /** Draws the value in the alert color (e.g. clients slipping). */
   alert?: boolean;
   onPress?: () => void;
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** One number with its label. Tappable when it leads somewhere. */
-export function StatTile({ value, label, on = 'surface', alert = false, onPress, accessibilityHint }: Props): React.JSX.Element {
+export function StatTile({ value, label, on = 'surface', wide = false, alert = false, onPress, accessibilityHint }: Props): React.JSX.Element {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const hero = on === 'hero';
@@ -33,7 +35,7 @@ export function StatTile({ value, label, on = 'surface', alert = false, onPress,
       </AppText>
     </>
   );
-  const style = [styles.tile, hero ? styles.hero : styles.surface];
+  const style = [styles.tile, hero ? styles.hero : styles.surface, wide ? styles.wide : null];
   if (onPress) {
     return (
       <PressableScale
@@ -62,6 +64,9 @@ const makeStyles = ({ colors }: Theme) =>
       borderRadius: Radii.md,
       paddingHorizontal: Spacing.small + 4,
       paddingVertical: Spacing.small + 4,
+    },
+    wide: {
+      flex: 1.4,
     },
     hero: {
       backgroundColor: colors.brandRaised,

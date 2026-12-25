@@ -179,6 +179,11 @@ export function formatScore(kind: 'e1rm' | 'reps' | 'distance' | 'duration' | un
   }
 }
 
+/** A score with its meaning spelled out where a bare number misleads: "88 kg est. 1RM", not a weight lifted. */
+export function formatRecord(kind: 'e1rm' | 'reps' | 'distance' | 'duration' | undefined, v: number): string {
+  return kind === undefined || kind === 'e1rm' ? `${formatScore(kind, v)} est. 1RM` : formatScore(kind, v);
+}
+
 /** Signed change between two scores, e.g. "+11.3 kg", "+2 reps", "+1.5 km"; null when equal. */
 export function formatScoreChange(kind: 'e1rm' | 'reps' | 'distance' | 'duration' | undefined, from: number, to: number): string | null {
   const diff = to - from;

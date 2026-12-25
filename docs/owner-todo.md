@@ -4,7 +4,7 @@ Things only you can do (accounts, secrets, consoles, commits). Do them all at th
 order. Each item says why it matters and exactly what to run or click. Claude keeps this file
 up to date as phases finish.
 
-Last updated: 2026-11-06 (FitNotes-style logging, body tracker, progress and compare).
+Last updated: 2026-12-25 (section 11: release 1.2.0 and the store listing). **Start there.**
 
 ---
 
@@ -66,8 +66,7 @@ These come up in Phase 4/5; listed here so nothing is forgotten.
   enable GitHub Pages) and paste both URLs into Play Console.
 - [ ] Fill **Data safety**, **Health apps declaration** and **content rating** using the answers
   Claude prepares.
-- [ ] Store listing: title "TrainerNearMe: PT Client Manager", new short and long description and
-  screenshots (Claude prepares text).
+- [ ] Store listing: see section 11 (the older title idea was over the 30 character limit).
 
 ---
 
@@ -256,3 +255,42 @@ tests pass; frontend type-check, lint and 138 tests pass.
   `react-native-tab-view` and `react-native-pager-view` are no longer used by any screen (the
   Profile section now uses the app's own switcher). Removing them changes native code, so do it
   only together with your next store build. Ask Claude to remove them then.
+
+## 11. Release 1.2.0: train on your own, sharing, new store listing (2026-12-25)
+
+Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
+
+- [ ] **1. Commit and push.** The push deploys the backend. It must be live before the app: "Start
+  training" calls a new endpoint (`POST /me/solo`). Old app versions keep working. Then check, in
+  PowerShell 5.1:
+  ```powershell
+  curl.exe -s https://ironcoach.duckdns.org/healthz
+  ```
+- [ ] **2. Publish the three legal pages again** from `docs/legal/` (all three changed). Put a real
+  address in place of `[SUPPORT EMAIL]`.
+- [ ] **3. Build 1.2.0.** A new build is needed (three new native libraries); an over-the-air update
+  does not reach 1.1.0.
+  ```powershell
+  cd "D:\Project Apps\ironcoach\ironcoach\frontend"
+  npx eas-cli build --profile production --platform android
+  ```
+- [ ] **4. Upload it to Internal testing first** and check on a real phone what a browser cannot show:
+  1. New Google account: "I want to train", "On my own", log a workout.
+  2. "Share this workout" sends a picture to WhatsApp.
+  3. Account, Workout reminder: Android asks for permission; the reminder arrives at that hour (easiest
+     to pick the next one), and does not arrive on a day already logged.
+  4. As a trainer, invite a client. Uninstall the app on the client phone, open the invite link from
+     WhatsApp, install from Play: the code is filled in on "With my coach".
+- [ ] **5. Promote to Production** with the release notes in `docs/store-listing.md`.
+- [ ] **6. Replace the store listing the same day**: text and pictures from `docs/store-listing.md`. The
+  live one promises coach search and blood tests, which the app does not have; that can get it removed,
+  so do not leave it for later.
+- [ ] **7. Once 1.2.0 is live on Play:** set the GitHub variable `LATEST_APP_VERSION` to `1.2.0` and run
+  the deploy workflow again, so older installs see "update available".
+- [ ] **8. Show it to 10 trainers** (steps and message in `docs/store-listing.md`). This is what brings
+  users.
+- [ ] **(Optional) Redeploy the web app**, which still has the old version.
+
+Changed for coaches: a new coach profile is private until the coach turns on "Show my profile to people
+looking for a coach". Before, it was on from the start, which did not match the privacy policy.
+Existing coaches keep their current setting.

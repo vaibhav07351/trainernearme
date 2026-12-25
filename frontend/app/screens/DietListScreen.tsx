@@ -103,7 +103,7 @@ export default function DietListScreen(): React.JSX.Element {
       ) : (
         <>
           <View style={styles.totals}>
-            <StatTile value={round(entry?.total_calories ?? 0)} label="kcal" />
+            <StatTile value={round(entry?.total_calories ?? 0)} label="kcal" wide />
             <StatTile value={round(entry?.total_proteins ?? 0)} label="protein g" />
             <StatTile value={round(entry?.total_carbs ?? 0)} label="carbs g" />
             <StatTile value={round(entry?.total_fats ?? 0)} label="fat g" />

@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { fetchMe, updateSettings } from '../services/authService';
 import { ApiError, setUnauthorizedHandler } from '../services/http';
+import { turnOffReminder } from '../services/reminderService';
 import { clearToken, getToken, setToken } from '../services/tokenStore';
 import { googleSignOut } from '../hooks/useGoogleSignIn';
 import type { AuthResponse, PublicUser } from '../types/auth';
@@ -78,6 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     signingOut.current = true;
     try {
       await Promise.all([clearToken(), AsyncStorage.removeItem(USER_CACHE_KEY), googleSignOut()]);
+      // The reminder belongs to the person, not the phone.
+      await turnOffReminder().catch((e: unknown) => console.warn('reminder not turned off', e instanceof Error ? e.message : String(e)));
     } finally {
       setState({ status: 'signedOut', reason });
       signingOut.current = false;

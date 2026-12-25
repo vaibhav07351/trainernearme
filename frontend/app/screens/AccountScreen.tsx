@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 
+import { AccountCoachingSection } from '@/components/AccountCoachingSection';
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Badge } from '@/components/Badge';
@@ -13,20 +14,21 @@ import { Card } from '@/components/Card';
 import { CheckForUpdatesCard } from '@/components/CheckForUpdatesCard';
 import { IconBadge } from '@/components/IconBadge';
 import { ListRow } from '@/components/ListRow';
+import { ReminderSettingsCard } from '@/components/ReminderSettingsCard';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SegmentedControl, type SegmentOption } from '@/components/SegmentedControl';
+import { TellAFriendRow } from '@/components/TellAFriendRow';
 import { Spacing, type ThemePreference } from '@/constants/theme';
 import { config } from '../config';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme, useThemePreference } from '../contexts/ThemeContext';
 import { setLengthUnit, useLengthUnit } from '../hooks/useLengthUnit';
-import { leaveCoach } from '../services/accountService';
 import { updateSettings } from '../services/authService';
 import { errorMessage } from '../services/http';
+import { remindersSupported } from '../services/reminderService';
 import type { RootStackParamList } from '../types/navigation';
 import type { LengthUnit } from '../utils/bodyMetrics';
-import { confirmAction } from '../utils/confirm';
 import { deviceTimeZone } from '../utils/date';
 
 const APPEARANCE_OPTIONS: SegmentOption<ThemePreference>[] = [
@@ -49,11 +51,11 @@ const LENGTH_OPTIONS: SegmentOption<LengthUnit>[] = [
 /** Account and settings for both roles. */
 export default function AccountScreen(): React.JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { user, signOut, setUser, refreshUser } = useAuth();
+  const { user, signOut, setUser } = useAuth();
   const { colors } = useTheme();
   const themePreference = useThemePreference();
   const lengthUnit = useLengthUnit();
-  const [busy, setBusy] = useState<'leave' | 'zone' | null>(null);
+  const [busy, setBusy] = useState(false);
 
   if (!user) {
     return <Screen>{null}</Screen>;
@@ -62,40 +64,18 @@ export default function AccountScreen(): React.JSX.Element {
   const isTrainer = user.role === 'trainer';
   const zoneDiffers = !!deviceZone && deviceZone !== user.timezone;
 
-  const onLeaveCoach = async (): Promise<void> => {
-    const ok = await confirmAction({
-      title: 'Leave your coach?',
-      message: 'Your coach will no longer see new logs. You can join a coach again with a new invite code.',
-      confirmLabel: 'Leave coach',
-      destructive: true,
-    });
-    if (!ok) {
-      return;
-    }
-    setBusy('leave');
-    try {
-      await leaveCoach();
-      await refreshUser();
-      Toast.show({ type: 'success', text1: 'You left your coach' });
-    } catch (e: unknown) {
-      Toast.show({ type: 'error', text1: 'Could not leave', text2: errorMessage(e) });
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const onUseDeviceZone = async (): Promise<void> => {
     if (!deviceZone) {
       return;
     }
-    setBusy('zone');
+    setBusy(true);
     try {
       await setUser(await updateSettings(deviceZone));
       Toast.show({ type: 'success', text1: 'Time zone updated' });
     } catch (e: unknown) {
       Toast.show({ type: 'error', text1: 'Could not update time zone', text2: errorMessage(e) });
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   };
 
@@ -116,30 +96,10 @@ export default function AccountScreen(): React.JSX.Element {
         </View>
       </Card>
 
-      {isTrainer ? (
-        <>
-          <SectionHeader title="Coaching" />
-          <ListRow
-            leading={<IconBadge name="id-card" size={40} />}
-            title="Coach profile"
-            subtitle="What clients see when they find you"
-            onPress={() => navigation.navigate('TrainerProfile')}
-          />
-        </>
-      ) : user.trainee_id ? (
-        <>
-          <SectionHeader title="Coaching" />
-          <ListRow
-            leading={<IconBadge name="exit-outline" tone="warning" size={40} />}
-            title="Leave my coach"
-            subtitle="Stop sharing new logs with your coach"
-            onPress={busy === 'leave' ? undefined : () => void onLeaveCoach()}
-            right={busy === 'leave' ? <ActivityIndicator color={colors.tint} /> : undefined}
-          />
-        </>
-      ) : null}
+      <AccountCoachingSection user={user} />
 
       <SectionHeader title="Settings" />
+      {!isTrainer && remindersSupported ? <ReminderSettingsCard /> : null}
       <Card style={styles.zone}>
         <View style={styles.zoneRow}>
           <IconBadge name="contrast-outline" tone="neutral" size={40} />
@@ -196,13 +156,14 @@ export default function AccountScreen(): React.JSX.Element {
             variant="secondary"
             size="small"
             onPress={() => void onUseDeviceZone()}
-            loading={busy === 'zone'}
+            loading={busy}
             style={styles.zoneButton}
           />
         ) : null}
       </Card>
 
       <SectionHeader title="About" />
+      <TellAFriendRow role={user.role} />
       <CheckForUpdatesCard />
       <ListRow
         leading={<IconBadge name="shield-checkmark-outline" tone="neutral" size={40} />}

@@ -7,6 +7,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useUpdateRequired } from '../hooks/useUpdateGate';
 import ClientInterestsScreen from '../screens/ClientInterestsScreen';
 import DeleteAccountScreen from '../screens/DeleteAccountScreen';
+import GetStartedScreen from '../screens/GetStartedScreen';
 import JoinCoachScreen from '../screens/JoinCoachScreen';
 import SignInScreen from '../screens/SignInScreen';
 import SplashScreen from '../screens/SplashScreen';
@@ -34,6 +35,7 @@ const lazy = {
   CoachRequests: () => require('../screens/CoachRequestsScreen').default,
   InviteClient: () => require('../screens/InviteClientScreen').default,
   Trainees: () => require('../screens/TraineeListScreen').default,
+  ShareWorkout: () => require('../screens/ShareWorkoutScreen').default,
   TraineeForm: () => require('../screens/TraineeFormScreen').default,
   TraineeDetail: () => require('../screens/ClientRecordScreen').default,
   AddPackage: () => require('../screens/AddPackageScreen').default,
@@ -127,7 +129,8 @@ export function RootNavigator(): React.JSX.Element {
     if (user.needs_invite || !user.trainee_id) {
       return (
         <>
-          <Stack.Screen name="JoinCoach" component={JoinCoachScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="GetStarted" component={GetStartedScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="JoinCoach" navigationKey="setup" component={JoinCoachScreen} options={joinCoachOptions} />
           {account}
         </>
       );
@@ -135,6 +138,9 @@ export function RootNavigator(): React.JSX.Element {
     return (
       <>
         <Stack.Screen name="ClientTabs" component={ClientTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="JoinCoach" navigationKey="linked" component={JoinCoachScreen} options={joinCoachOptions} />
+        <Stack.Screen name="ShareWorkout" getComponent={lazy.ShareWorkout} options={{ title: 'Share workout' }} />
+        <Stack.Screen name="TraineeForm" getComponent={lazy.TraineeForm} options={{ title: 'My details' }} />
         {sharedClientScreens}
         {account}
       </>
@@ -147,6 +153,12 @@ export function RootNavigator(): React.JSX.Element {
     </Stack.Navigator>
   );
 }
+
+/*
+ * JoinCoach is in the setup stack and in the linked one. The different navigationKey makes React
+ * Navigation drop the setup copy once the account is linked, so the client home shows.
+ */
+const joinCoachOptions: NativeStackNavigationOptions = { title: 'Join your coach' };
 
 /** Screens for working on one client record, used by trainers and by the client themselves. */
 const sharedClientScreens = (

@@ -28,6 +28,10 @@ type Principal struct {
 func (p Principal) IsTrainer() bool { return p.Role == models.RoleTrainer }
 func (p Principal) IsClient() bool  { return p.Role == models.RoleClient }
 
+// HasCoach reports whether a client is linked to a coach. A client who trains on their own has a
+// record but no coach.
+func (p Principal) HasCoach() bool { return p.TraineeID != "" && p.TrainerKey != "" }
+
 // Location returns the caller's time zone for "today", weeks and streaks.
 func (p Principal) Location() *time.Location { return loadLocation(p.Timezone) }
 

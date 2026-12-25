@@ -17,7 +17,7 @@ import { Spacing, webScrollFix } from '@/constants/theme';
 import { useTheme } from '../app/contexts/ThemeContext';
 import { useTraineeRecord } from '../app/contexts/TraineeRecordContext';
 import { fetchClientAdherence } from '../app/services/adherenceService';
-import { markAttended } from '../app/services/attendanceService';
+import { listAttendance, markAttended } from '../app/services/attendanceService';
 import { getFees } from '../app/services/feesService';
 import { errorMessage } from '../app/services/http';
 import type { AdherenceSummary } from '../app/types/auth';
@@ -44,9 +44,15 @@ export function OverviewSection({ onOpenSection }: Props): React.JSX.Element {
 
   const load = useCallback(async () => {
     try {
-      const [adherence, summary] = await Promise.all([fetchClientAdherence(record.id), getFees(record.id)]);
+      const today = todayLocal();
+      const [adherence, summary, attended] = await Promise.all([
+        fetchClientAdherence(record.id),
+        getFees(record.id),
+        listAttendance(record.id, today, today),
+      ]);
       setWeek(adherence);
       setFees(summary);
+      setMarkedToday(attended.length > 0);
       setLoadError(null);
     } catch (e: unknown) {
       setLoadError(errorMessage(e));

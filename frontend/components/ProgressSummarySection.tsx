@@ -187,7 +187,9 @@ export function ProgressSummarySection(): React.JSX.Element {
                 <Ionicons name="trophy" size={18} color={colors.onAccentSoft} style={styles.trophy} />
                 <View style={styles.flex}>
                   <AppText variant="label" numberOfLines={1}>{p.exercise}</AppText>
-                  <AppText variant="caption" tone="secondary">{relativeDayLabel(p.date)}</AppText>
+                  <AppText variant="caption" tone="secondary">
+                    {`${relativeDayLabel(p.date)}${p.kind === 'e1rm' ? ', estimated 1RM' : ''}`}
+                  </AppText>
                 </View>
                 <AppText variant="label">{formatScore(p.kind, p.value)}</AppText>
               </View>

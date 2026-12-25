@@ -65,6 +65,13 @@ func TestComputeSummary(t *testing.T) {
 		}
 	})
 
+	t.Run("logged yesterday is not slipping", func(t *testing.T) {
+		s := computeSummary("t1", "", []string{"2026-10-14"}, nil, now, ist)
+		if s.Score >= 50 || s.AtRisk {
+			t.Fatalf("a client who logged yesterday should not be at risk: %+v", s)
+		}
+	})
+
 	t.Run("score capped at 100", func(t *testing.T) {
 		days := []string{"2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18"}
 		s := computeSummary("t1", "", days, days, now, ist)

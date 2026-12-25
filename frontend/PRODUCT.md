@@ -19,6 +19,8 @@ relaunch plan).
   progress, often on a phone in the gym between sessions.
 - **Clients training with a coach**: log their own workouts, meals and weight; their coach follows
   along. A client joins a coach with a single-use invite code.
+- **People training on their own** (since 1.2.0): the same logging without a coach. They can join a
+  coach later and their history moves with them.
 
 ## Product Purpose
 
@@ -36,11 +38,12 @@ reminders, Asia/Calcutta default zone). Clients do not need the app: the trainer
 - Google sign-in only; two roles (trainer, client) with server-side access checks.
 - Trainer: client list, invites, coach profile, workouts, diet, fees/packages, attendance, progress.
 - Client: today status, quick session logging, history, meals, weight, attendance, rate coach.
-- Store name "TrainerNearMe: PT Client Manager"; API on a free duckdns host, no paid domain.
+- Store name "TrainerNearMe: Client Manager" (30 character limit; text in docs/store-listing.md); API on a free duckdns host, no paid domain.
 
 ## Brand Commitments
 
-- Name: TrainerNearMe. Tagline: "Find. Train. Get stronger."
+- Name: TrainerNearMe. Tagline: "Train. Track. Get stronger." (the app has no coach search, so
+  no copy may promise finding a trainer).
 - Colors from the logo and store graphics: navy #07173D and gold #FDBF27.
 - Light mode is the default; dark is opt-in from Account > Appearance (owner decision 2026-11-02:
   the navy/black look felt negative). In light mode navy is text and accents, not big blocks.

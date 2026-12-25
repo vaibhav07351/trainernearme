@@ -47,8 +47,7 @@ export default function TrainerProfileScreen(): React.JSX.Element {
   const [imageUrl, setImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [discoveryVisible, setDiscoveryVisible] = useState(false);
-  const markDiscoverable = useCallback(() => setDiscoveryVisible(true), []);
-  const location = useCoachLocation(markDiscoverable);
+  const location = useCoachLocation();
   const resetLocation = location.reset;
 
   const load = useCallback(async () => {
@@ -63,7 +62,7 @@ export default function TrainerProfileScreen(): React.JSX.Element {
       // No rate is stored as 0; show it as an empty field rather than a "0" that looks typed.
       setHourlyRate(data.hourly_rate ? String(data.hourly_rate) : '');
       setImageUrl(data.image_url || '');
-      setDiscoveryVisible(data.discovery_visible !== false);
+      setDiscoveryVisible(data.discovery_visible === true);
       resetLocation({
         city: data.city || '',
         area: data.area || '',
@@ -157,9 +156,9 @@ export default function TrainerProfileScreen(): React.JSX.Element {
         </View>
       </Card>
 
-      <SectionHeader title="Discovery profile" />
+      <SectionHeader title="About you" />
       <AppText tone="secondary" style={styles.lead}>
-        Clients nearby see this when they look for a coach.
+        Private unless you turn on the switch at the bottom.
       </AppText>
       <TextField label="Headline" value={headline} onChangeText={setHeadline} placeholder="e.g. Strength coach, 8 years" />
       <TextField
@@ -172,9 +171,6 @@ export default function TrainerProfileScreen(): React.JSX.Element {
 
       <AppText variant="label" tone="secondary" style={styles.label}>
         What you coach
-      </AppText>
-      <AppText variant="caption" tone="muted" style={styles.labelHint}>
-        Clients looking for these sports see you first.
       </AppText>
       <View style={styles.chips}>
         {EXPERTISE_OPTIONS.map((opt) => (
@@ -205,8 +201,8 @@ export default function TrainerProfileScreen(): React.JSX.Element {
 
       <Card style={styles.switchCard}>
         <SwitchRow
-          label="Visible in discovery"
-          hint="Needs a location or city"
+          label="Show my profile to people looking for a coach"
+          hint="Never your phone or email, and only your rough area. Coach search is not in the app yet."
           value={discoveryVisible}
           onValueChange={setDiscoveryVisible}
         />
@@ -232,7 +228,6 @@ const styles = StyleSheet.create({
   ratingMeta: { marginTop: Spacing.xs },
   lead: { marginBottom: Spacing.medium },
   label: { marginBottom: 2 },
-  labelHint: { marginBottom: Spacing.small },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: Spacing.small },
   switchCard: { paddingVertical: 0, marginTop: Spacing.medium },
   social: { marginTop: Spacing.medium },

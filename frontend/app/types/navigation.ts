@@ -37,7 +37,9 @@ export type RootStackParamList = {
   // Onboarding
   TrainerExpertise: undefined;
   ClientInterests: undefined;
-  JoinCoach: undefined;
+  GetStarted: undefined;
+  /** During setup, or later for someone training on their own. */
+  JoinCoach: { code?: string } | undefined;
 
   // Main
   TrainerTabs: NavigatorScreenParams<TrainerTabParamList> | undefined;
@@ -58,6 +60,7 @@ export type RootStackParamList = {
   AddPackage: { traineeId: string; traineeName: string };
   AddPayment: { traineeId: string; traineeName: string; duePaise?: number };
   UpiSettings: undefined;
+  ShareWorkout: { traineeId: string; date: string };
   WorkoutLogForm: { traineeId: string; log: WorkoutLog };
   WorkoutCategories: { traineeId: string; date: string };
   AddCustomCategory: { traineeId: string; categoryId?: string; currentName?: string };

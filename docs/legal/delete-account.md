@@ -28,7 +28,10 @@ If you are a coach:
 
 Clients who were linked to you keep their own sign-in account, but are no longer linked to you.
 
-If you are a client:
+If you train on your own (no coach):
+- your sign-in account and your whole record: workouts, meals, measurements, progress, photo and health information.
+
+If you are a client of a coach:
 - your sign-in account;
 - your coach requests and the ratings you gave;
 - your link to your coach, so your coach can no longer see anything new from you.
@@ -42,7 +45,7 @@ Nothing else is kept. Deleted data cannot be recovered.
 
 Only want to stop sharing with your coach?
 
-A client can tap Account, Leave my coach instead. Your account stays, your coach can no longer see your new logs, and you can join another coach later.
+A client can tap Account, Leave my coach instead. Your account stays and your coach can no longer see your new logs. Your coach keeps the record made so far; you can train on your own with a new, empty record or join another coach.
 
 Questions
 

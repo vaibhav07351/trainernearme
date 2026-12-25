@@ -29,6 +29,10 @@ func main() {
 	if failed := repositories.EnsureIndexes(); failed > 0 {
 		slog.Warn("some indexes are missing; queries still work but may be slower or allow duplicates", "collections_failed", failed)
 	}
+	// Before taking requests, so an interrupted merge is never resumed while another one runs.
+	if err := services.ResumeRecordMerges(); err != nil {
+		slog.Error("could not list unfinished record merges", "err", err)
+	}
 	middlewares.Configure(services.NewAccessService())
 
 	router, err := routes.NewRouter(routes.RouterConfig{

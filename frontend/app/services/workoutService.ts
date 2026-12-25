@@ -15,6 +15,7 @@ import type {
 } from '../types/workout';
 import { newClientId } from '../utils/ids';
 import { http } from './http';
+import { skipReminderFor } from './reminderService';
 
 /** A client's logs, newest first; `date` (YYYY-MM-DD) narrows to one day. */
 export function listWorkoutLogs(traineeId: string, date?: string, limit = 50): Promise<WorkoutLog[]> {
@@ -28,6 +29,7 @@ export function listWorkoutLogs(traineeId: string, date?: string, limit = 50): P
 export async function createWorkoutLog(input: WorkoutLogInput): Promise<WorkoutLog> {
   const body: WorkoutLogInput = { ...input, client_id: input.client_id ?? newClientId() };
   const res = await http.post<{ log: WorkoutLog }>('/workout_logs', body);
+  void skipReminderFor(input.date);
   return res.log;
 }
 
@@ -101,8 +103,10 @@ export function getExerciseDay(traineeId: string, exerciseId: string, date: stri
  * Replaces all sets of one exercise on a day. Sending the full list makes a retry harmless; an
  * empty list removes the exercise from that day.
  */
-export function saveExerciseDay(traineeId: string, exerciseId: string, date: string, entries: SetEntry[]): Promise<ExerciseDaySaved> {
-  return http.put<ExerciseDaySaved>(`${exercisePath(traineeId, exerciseId)}/day/${encodeURIComponent(date)}`, { entries });
+export async function saveExerciseDay(traineeId: string, exerciseId: string, date: string, entries: SetEntry[]): Promise<ExerciseDaySaved> {
+  const saved = await http.put<ExerciseDaySaved>(`${exercisePath(traineeId, exerciseId)}/day/${encodeURIComponent(date)}`, { entries });
+  if (entries.length > 0) void skipReminderFor(date);
+  return saved;
 }
 
 /** Past sessions of an exercise, newest first. */

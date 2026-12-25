@@ -12,9 +12,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { TraineeRecordProvider } from '../contexts/TraineeRecordContext';
 import type { ClientSection, RootStackParamList } from '../types/navigation';
+import { trainsSolo } from '../utils/account';
 import AboutTraineeScreen from './AboutTraineeScreen';
 import DietListScreen from './DietListScreen';
 import WorkoutLogListScreen from './WorkoutLogListScreen';
+
+/** Sections a client does not get: Overview is the trainer's, attendance and fees need a coach. */
+const TRAINER_ONLY: ClientSection[] = ['overview'];
+const NEEDS_COACH: ClientSection[] = ['overview', 'attendance', 'fees'];
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TraineeDetail'>;
 
@@ -32,17 +37,18 @@ const ALL_SECTIONS: SectionOption<ClientSection>[] = [
 /**
  * One client record: a section switcher over the client's workouts, progress, body, diet, attendance,
  * fees and profile. Used by the trainer for a client and by a client for themselves (clients do
- * not get the trainer-only Overview). Sections read the record through TraineeRecordContext.
+ * not get the trainer-only Overview, and without a coach there is no attendance or fees). Sections read the record through TraineeRecordContext.
  */
 export default function ClientRecordScreen({ route }: Props): React.JSX.Element {
   const { trainee, section: initial } = route.params;
   const { user } = useAuth();
   const styles = useThemedStyles(makeStyles);
   const isTrainer = user?.role === 'trainer';
-  const sections = useMemo(
-    () => (isTrainer ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.value !== 'overview')),
-    [isTrainer]
-  );
+  const solo = trainsSolo(user);
+  const sections = useMemo(() => {
+    const hidden = isTrainer ? [] : solo ? NEEDS_COACH : TRAINER_ONLY;
+    return ALL_SECTIONS.filter((s) => !hidden.includes(s.value));
+  }, [isTrainer, solo]);
   const [section, setSection] = useState<ClientSection>(
     initial && sections.some((s) => s.value === initial) ? initial : sections[0].value
   );

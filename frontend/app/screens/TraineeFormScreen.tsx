@@ -17,99 +17,28 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { SwitchRow } from '@/components/SwitchRow';
 import { TextField } from '@/components/TextField';
 import { Spacing } from '@/constants/theme';
+import { useAuth } from '../contexts/AuthContext';
 import { errorMessage } from '../services/http';
 import { createTrainee, deleteTrainee, getTrainee, updateTrainee } from '../services/traineeService';
 import type { RootStackParamList } from '../types/navigation';
-import type { Trainee, TraineeInput } from '../types/trainee';
 import { confirmAction } from '../utils/confirm';
-import { dobToLocalDate, localDateToDob, parseLocalDate, todayLocal } from '../utils/date';
+import { dobToLocalDate, localDateToDob } from '../utils/date';
+import { toForm, toInput, validateTrainee, type TraineeFormValues } from '../utils/traineeForm';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TraineeForm'>;
 
-type Form = {
-  name: string;
-  phone_number: string;
-  dob: string;
-  gender: string;
-  profession: string;
-  height: string;
-  start_date: string;
-  membership_type: string;
-  emergency_contact: string;
-  goals: string;
-  notes: string;
-  active_supplements: string;
-  active_status: boolean;
-  image_url: string;
-  activities: string[];
-};
-
 const GENDERS = ['Female', 'Male', 'Other'];
 
-function toForm(t?: Trainee): Form {
-  return {
-    name: t?.name ?? '',
-    phone_number: t?.phone_number ?? '',
-    dob: t?.dob ?? '',
-    gender: t?.gender ?? '',
-    profession: t?.profession ?? '',
-    height: t?.height ? String(t.height) : '',
-    start_date: t?.start_date ?? todayLocal(),
-    membership_type: t?.membership_type ?? '',
-    emergency_contact: t?.emergency_contact ?? '',
-    goals: t?.goals ?? '',
-    notes: t?.notes ?? '',
-    active_supplements: t?.active_supplements ?? '',
-    active_status: t?.active_status ?? true,
-    image_url: t?.image_url ?? '',
-    activities: t?.activities ?? ['gym'],
-  };
-}
-
-function validate(f: Form): Partial<Record<keyof Form, string>> {
-  const errors: Partial<Record<keyof Form, string>> = {};
-  if (!f.name.trim()) errors.name = 'Name is required';
-  if (f.phone_number.trim() && !/^\+?[0-9 ]{7,15}$/.test(f.phone_number.trim())) errors.phone_number = 'Enter a valid phone number';
-  const h = Number(f.height);
-  if (f.height.trim() && (!Number.isFinite(h) || h < 50 || h > 250)) errors.height = 'Height in cm, between 50 and 250';
-  if (f.start_date.trim() && !parseLocalDate(f.start_date.trim())) errors.start_date = 'Pick a start date';
-  return errors;
-}
-
-/** The fields to send: everything for a new client, only changed fields when editing. */
-function toInput(f: Form, original?: Form): TraineeInput {
-  const full: TraineeInput = {
-    name: f.name.trim(),
-    phone_number: f.phone_number.trim(),
-    dob: f.dob.trim(),
-    gender: f.gender,
-    profession: f.profession.trim(),
-    height: f.height.trim() ? Number(f.height) : 0,
-    start_date: f.start_date.trim(),
-    membership_type: f.membership_type.trim(),
-    emergency_contact: f.emergency_contact.trim(),
-    goals: f.goals.trim(),
-    notes: f.notes.trim(),
-    active_supplements: f.active_supplements.trim(),
-    active_status: f.active_status,
-    image_url: f.image_url,
-    activities: f.activities,
-  };
-  if (!original) return full;
-  const before = toInput(original);
-  const changed = Object.fromEntries(
-    Object.entries(full).filter(([k, v]) => k !== 'activities' && before[k as keyof TraineeInput] !== v)
-  ) as TraineeInput;
-  // Arrays never compare equal by reference; send activities only when the selection changed.
-  if (f.activities.join(',') !== original.activities.join(',')) changed.activities = f.activities;
-  return changed;
-}
-
-/** Add or edit a client (trainer only). */
+/**
+ * Add or edit a client. A client uses the same form for their own details, without the fields that
+ * belong to the coach (plan, start date, active, notes, delete); those are never sent.
+ */
 export default function TraineeFormScreen({ navigation, route }: Props): React.JSX.Element {
   const traineeId = route.params?.traineeId;
-  const [original, setOriginal] = useState<Form | undefined>(undefined);
-  const [form, setForm] = useState<Form>(toForm());
+  const { user } = useAuth();
+  const own = user?.role === 'client';
+  const [original, setOriginal] = useState<TraineeFormValues | undefined>(undefined);
+  const [form, setForm] = useState<TraineeFormValues>(toForm());
   const [loading, setLoading] = useState(!!traineeId);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -117,8 +46,8 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
   const [uploading, setUploading] = useState(false);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: traineeId ? 'Edit client' : 'Add client' });
-  }, [navigation, traineeId]);
+    navigation.setOptions({ title: own ? 'My details' : traineeId ? 'Edit client' : 'Add client' });
+  }, [navigation, traineeId, own]);
 
   useEffect(() => {
     if (!traineeId) return;
@@ -132,12 +61,12 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
       .finally(() => setLoading(false));
   }, [traineeId]);
 
-  const set = <K extends keyof Form>(key: K, value: Form[K]): void => setForm((prev) => ({ ...prev, [key]: value }));
-  const errors = touched ? validate(form) : {};
+  const set = <K extends keyof TraineeFormValues>(key: K, value: TraineeFormValues[K]): void => setForm((prev) => ({ ...prev, [key]: value }));
+  const errors = touched ? validateTrainee(form) : {};
 
   const onSave = async (): Promise<void> => {
     setTouched(true);
-    if (Object.keys(validate(form)).length > 0) {
+    if (Object.keys(validateTrainee(form)).length > 0) {
       Toast.show({ type: 'error', text1: 'Check the highlighted fields' });
       return;
     }
@@ -146,7 +75,7 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
       if (traineeId) {
         const changes = toInput(form, original);
         if (Object.keys(changes).length > 0) await updateTrainee(traineeId, changes);
-        Toast.show({ type: 'success', text1: 'Client updated' });
+        Toast.show({ type: 'success', text1: own ? 'Details saved' : 'Client updated' });
         navigation.goBack();
       } else {
         const id = await createTrainee(toInput(form));
@@ -187,7 +116,7 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
   const dobLocal = dobToLocalDate(form.dob) ?? '';
   const dobLegacy = form.dob.trim() && !dobLocal ? form.dob.trim() : '';
 
-  const field = (key: keyof Form, label: string, extra: Partial<React.ComponentProps<typeof TextField>> = {}): React.JSX.Element => (
+  const field = (key: keyof TraineeFormValues, label: string, extra: Partial<React.ComponentProps<typeof TextField>> = {}): React.JSX.Element => (
     <TextField label={label} value={String(form[key])} onChangeText={(v) => set(key, v as never)} error={errors[key]} {...extra} />
   );
 
@@ -214,7 +143,7 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
 
       <SectionHeader title="Basics" style={styles.firstSection} />
       {field('name', 'Full name *', { autoCapitalize: 'words', placeholder: 'e.g. Rahul Sharma' })}
-      {field('phone_number', 'Phone', { keyboardType: 'phone-pad', hint: 'Used for WhatsApp fee reminders' })}
+      {field('phone_number', 'Phone', { keyboardType: 'phone-pad', hint: own ? undefined : 'Used for WhatsApp fee reminders' })}
       <AppText variant="label" tone="secondary" style={styles.label}>
         Gender
       </AppText>
@@ -240,37 +169,37 @@ export default function TraineeFormScreen({ navigation, route }: Props): React.J
 
       <SectionHeader title="Training" />
       <AppText variant="label" tone="secondary" style={styles.label}>
-        What they train (shown first when logging)
+        {own ? 'What you train (shown first when logging)' : 'What they train (shown first when logging)'}
       </AppText>
       <ActivityPicker value={form.activities} onChange={(v) => set('activities', v)} />
       {field('goals', 'Goals', { multiline: true, placeholder: 'e.g. Lose 5 kg, run a 10K' })}
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <DateField
-            label="Start date"
-            value={form.start_date}
-            onChange={(v) => set('start_date', v)}
-            placeholder="Not set"
-            clearable
-            error={errors.start_date}
-          />
+      {own ? null : (
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <DateField
+              label="Start date"
+              value={form.start_date}
+              onChange={(v) => set('start_date', v)}
+              placeholder="Not set"
+              clearable
+              error={errors.start_date}
+            />
+          </View>
+          <View style={styles.flex}>{field('membership_type', 'Plan', { placeholder: 'e.g. Monthly' })}</View>
         </View>
-        <View style={styles.flex}>{field('membership_type', 'Plan', { placeholder: 'e.g. Monthly' })}</View>
-      </View>
+      )}
       {field('active_supplements', 'Supplements')}
-      <Card style={styles.switchCard}>
-        <SwitchRow
-          label="Active client"
-          value={form.active_status}
-          onValueChange={(v) => set('active_status', v)}
-        />
-      </Card>
+      {own ? null : (
+        <Card style={styles.switchCard}>
+          <SwitchRow label="Active client" value={form.active_status} onValueChange={(v) => set('active_status', v)} />
+        </Card>
+      )}
 
       <SectionHeader title="Private" />
       {field('emergency_contact', 'Emergency contact')}
-      {field('notes', 'Notes (only you see these)', { multiline: true })}
+      {own ? null : field('notes', 'Notes (only you see these)', { multiline: true })}
 
-      {traineeId ? (
+      {traineeId && !own ? (
         <Button title="Delete client" variant="dangerGhost" onPress={() => void onDelete()} disabled={saving} style={styles.delete} />
       ) : null}
     </Screen>

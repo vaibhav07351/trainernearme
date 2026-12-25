@@ -211,6 +211,16 @@ func TestIntegrationCoachAcceptRace(t *testing.T) {
 	trainerA, trainerB := newTrainer(t), newTrainer(t)
 	client := newClient(t)
 	svc := NewCoachRequestService()
+	// New coaches are private: nobody can ask them until they opt in.
+	if _, err := svc.Create(client, trainerA.TrainerKey, true); err == nil {
+		t.Fatal("a coach who did not opt in got a request")
+	}
+	visible := true
+	for _, trainer := range []Principal{trainerA, trainerB} {
+		if _, err := NewTrainerService().UpdateProfile(trainer, models.TrainerProfileUpdate{DiscoveryVisible: &visible}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	reqA, err := svc.Create(client, trainerA.TrainerKey, true)
 	if err != nil {
 		t.Fatal(err)

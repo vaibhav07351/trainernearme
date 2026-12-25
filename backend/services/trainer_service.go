@@ -36,7 +36,8 @@ func (s *TrainerService) RegisterTrainer(trainer models.Trainer) error {
 	now := time.Now()
 	trainer.CreatedAt = now
 	trainer.UpdatedAt = now
-	trainer.DiscoveryVisible = true
+	// Opt-in, as the privacy policy says: the coach turns it on in their profile.
+	trainer.DiscoveryVisible = false
 	if trainer.TrainerType == "" {
 		trainer.TrainerType = "personal"
 	}

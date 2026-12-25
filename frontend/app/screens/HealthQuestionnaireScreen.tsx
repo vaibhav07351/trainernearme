@@ -13,11 +13,13 @@ import { Screen } from '@/components/Screen';
 import { SwitchRow } from '@/components/SwitchRow';
 import { TextField } from '@/components/TextField';
 import { Radii, Spacing } from '@/constants/theme';
+import { useAuth } from '../contexts/AuthContext';
 import { useTheme, useThemedStyles, type Theme } from '../contexts/ThemeContext';
 import { useTraineeRecord } from '../contexts/TraineeRecordContext';
 import { errorMessage } from '../services/http';
 import { getTrainee, updateTrainee } from '../services/traineeService';
 import { questionMapping, type HealthQuestionnaireResponses } from '../types/trainee';
+import { trainsSolo } from '../utils/account';
 
 type QuestionKey = keyof HealthQuestionnaireResponses;
 
@@ -32,6 +34,8 @@ const emptyResponses = (): HealthQuestionnaireResponses =>
  */
 export default function HealthQuestionnaireScreen(): React.JSX.Element {
   const record = useTraineeRecord();
+  const { user } = useAuth();
+  const solo = trainsSolo(user);
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [responses, setResponses] = useState<HealthQuestionnaireResponses | null>(null);
@@ -83,7 +87,9 @@ export default function HealthQuestionnaireScreen(): React.JSX.Element {
         Health questionnaire
       </AppText>
       <AppText tone="secondary" style={styles.subtitle}>
-        Answer honestly; your coach uses this to keep training safe. Only you and your coach can see it.
+        {solo
+          ? 'Answer honestly: it tells you what to check before training hard. Only you can see it, and your coach if you join one.'
+          : 'Answer honestly; your coach uses this to keep training safe. Only you and your coach can see it.'}
       </AppText>
 
       <Card style={styles.list}>
@@ -114,7 +120,7 @@ export default function HealthQuestionnaireScreen(): React.JSX.Element {
         onChangeText={setComments}
         multiline
         maxLength={2000}
-        placeholder="Medications, injuries, anything your coach should know"
+        placeholder="Medications, injuries, anything that affects training"
       />
     </Screen>
   );

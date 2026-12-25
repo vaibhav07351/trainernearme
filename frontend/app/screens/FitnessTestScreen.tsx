@@ -20,6 +20,7 @@ import { useTraineeRecord } from '../contexts/TraineeRecordContext';
 import { errorMessage } from '../services/http';
 import { getTrainee, updateTrainee } from '../services/traineeService';
 import { fitnessTestTemplates, type FitnessTest } from '../types/trainee';
+import { trainsSolo } from '../utils/account';
 import { isFuture, longDateLabel, parseLocalDate, todayLocal } from '../utils/date';
 
 type Results = Record<string, { result1: string; result2: string }>;
@@ -36,7 +37,8 @@ function resultsFor(tests: FitnessTest[], date: string): Results {
 }
 
 /**
- * Fitness assessments, grouped by date. Trainers record two attempts per test; clients see them.
+ * Fitness assessments, grouped by date. Trainers (and people training on their own) record
+ * two attempts per test; coached clients see them.
  * Saving sends only `fitness_tests` for the whole history, replacing just the edited date.
  * (Lab tests are not shown in v1; stored lab data is left untouched.)
  */
@@ -45,7 +47,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
   const { user } = useAuth();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const isTrainer = user?.role === 'trainer';
+  const canRecord = user?.role === 'trainer' || trainsSolo(user);
   const [tests, setTests] = useState<FitnessTest[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [date, setDate] = useState<string>(todayLocal());
@@ -127,7 +129,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
   return (
     <Screen
       footer={
-        isTrainer ? (
+        canRecord ? (
           editing ? (
             <View style={styles.footerRow}>
               <Button title="Cancel" variant="secondary" onPress={() => setEditing(false)} style={styles.flex} />
@@ -173,7 +175,7 @@ export default function FitnessTestScreen(): React.JSX.Element {
           icon="stopwatch-outline"
           title="No assessments yet"
           message={
-            isTrainer
+            canRecord
               ? 'Tap New assessment to record the first one.'
               : 'Your coach has not recorded an assessment yet.'
           }

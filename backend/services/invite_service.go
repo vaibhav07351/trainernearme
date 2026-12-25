@@ -27,6 +27,7 @@ type InviteService struct {
 	users    *repositories.UserRepository
 	requests *repositories.CoachRequestRepository
 	access   *AccessService
+	merger   *recordMerger
 }
 
 func NewInviteService() *InviteService {
@@ -36,6 +37,7 @@ func NewInviteService() *InviteService {
 		users:    repositories.NewUserRepository(),
 		requests: repositories.NewCoachRequestRepository(),
 		access:   NewAccessService(),
+		merger:   newRecordMerger(),
 	}
 }
 
@@ -100,7 +102,8 @@ type RedeemResult struct {
 
 // RedeemInvite links the calling client to the trainee on the invite. It is a sequence of
 // conditional writes (claim invite, then trainee, then user); if a later step fails the earlier
-// ones are undone, so a failure never burns the invite or leaves a half-link.
+// ones are undone, so a failure never burns the invite or leaves a half-link. A client who has
+// been training on their own brings their history along: it is merged into the coach's record.
 func (s *InviteService) RedeemInvite(p Principal, code string, shareConsent bool) (*RedeemResult, error) {
 	if !p.IsClient() {
 		return nil, ErrForbidden("only clients can redeem invites")
@@ -108,7 +111,7 @@ func (s *InviteService) RedeemInvite(p Principal, code string, shareConsent bool
 	if !shareConsent {
 		return nil, errConsentRequired()
 	}
-	if p.TraineeID != "" {
+	if p.HasCoach() {
 		return nil, ErrConflict("already_linked", "you are already linked to a coach; leave your current coach first")
 	}
 
@@ -125,25 +128,9 @@ func (s *InviteService) RedeemInvite(p Principal, code string, shareConsent bool
 		return nil, err
 	}
 
-	claimed, err := s.trainees.ClaimForUser(invite.TraineeID, p.UserID, p.Email)
-	if err != nil || !claimed {
+	if err := s.linkToCoach(p, invite); err != nil {
 		s.releaseInvite(invite.ID, p.UserID)
-		if err != nil {
-			return nil, err
-		}
-		return nil, ErrConflict("already_linked", "this invite is no longer valid; ask your coach for a new one")
-	}
-
-	linked, err := s.users.LinkTrainee(p.UserID, invite.TraineeID, invite.TrainerID)
-	if err != nil || !linked {
-		if relErr := s.trainees.ReleaseUser(invite.TraineeID, p.UserID); relErr != nil {
-			slog.Error("redeem rollback: release trainee failed", "trainee_id", invite.TraineeID, "user_id", p.UserID, "err", relErr)
-		}
-		s.releaseInvite(invite.ID, p.UserID)
-		if err != nil {
-			return nil, err
-		}
-		return nil, ErrConflict("already_linked", "you are already linked to a coach")
+		return nil, err
 	}
 
 	if err := recordShareConsent(s.users, p.UserID); err != nil {
@@ -166,6 +153,66 @@ func (s *InviteService) RedeemInvite(p Principal, code string, shareConsent bool
 		return nil, err
 	}
 	return &RedeemResult{Token: token, User: toPublicUser(user)}, nil
+}
+
+// linkToCoach moves the client onto the coach's record, undoing its own writes on failure.
+func (s *InviteService) linkToCoach(p Principal, invite models.Invite) error {
+	own := repositories.PendingMerge{FromID: p.TraineeID, IntoID: invite.TraineeID, UserID: p.UserID}
+	solo := own.FromID != ""
+	if solo {
+		// One account can hold one record, so the client's own record is let go first.
+		detached, err := s.merger.merges.Begin(own)
+		if err != nil {
+			return err
+		}
+		if !detached {
+			return ErrConflict("already_linked", "your account just changed; please try again")
+		}
+	}
+	undo := func(claimed bool) {
+		if claimed {
+			if err := s.trainees.ReleaseUser(invite.TraineeID, p.UserID); err != nil {
+				slog.Error("redeem rollback: release trainee failed", "trainee_id", invite.TraineeID, "user_id", p.UserID, "err", err)
+			}
+		}
+		if solo {
+			if err := s.merger.merges.Abort(own, p.Email); err != nil {
+				slog.Error("redeem rollback: restore own record failed", "trainee_id", own.FromID, "user_id", p.UserID, "err", err)
+			}
+		}
+	}
+
+	claimed, err := s.trainees.ClaimForUser(invite.TraineeID, p.UserID, p.Email)
+	if err != nil || !claimed {
+		undo(false)
+		if err != nil {
+			return err
+		}
+		return ErrConflict("already_linked", "this invite is no longer valid; ask your coach for a new one")
+	}
+
+	var linked bool
+	if solo {
+		linked, err = s.users.SwitchTrainee(p.UserID, own.FromID, invite.TraineeID, invite.TrainerID)
+	} else {
+		linked, err = s.users.LinkTrainee(p.UserID, invite.TraineeID, invite.TrainerID)
+	}
+	if err != nil || !linked {
+		undo(true)
+		if err != nil {
+			return err
+		}
+		return ErrConflict("already_linked", "you are already linked to a coach")
+	}
+
+	if solo {
+		// The client has joined whatever happens here; an unfinished merge is completed at the
+		// next server start (ResumeRecordMerges).
+		if err := s.merger.merge(own.FromID, own.IntoID); err != nil {
+			slog.Error("merge own history failed; it resumes on restart", "trainee_id", own.FromID, "into", own.IntoID, "err", err)
+		}
+	}
+	return nil
 }
 
 func (s *InviteService) releaseInvite(inviteID, userID string) {
