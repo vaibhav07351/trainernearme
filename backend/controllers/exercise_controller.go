@@ -1,10 +1,10 @@
 package controllers
 
 import (
-	"ironcoach/middlewares"
-	"ironcoach/models"
-	"ironcoach/services"
 	"net/http"
+	"trainernearme/middlewares"
+	"trainernearme/models"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"

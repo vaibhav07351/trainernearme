@@ -2,7 +2,7 @@ package services
 
 import (
 	"fmt"
-	"ironcoach/models"
+	"trainernearme/models"
 )
 
 const (

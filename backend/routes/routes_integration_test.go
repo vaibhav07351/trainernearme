@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"ironcoach/database"
-	"ironcoach/middlewares"
-	"ironcoach/models"
-	"ironcoach/repositories"
-	"ironcoach/services"
-	"ironcoach/utils"
+	"trainernearme/database"
+	"trainernearme/middlewares"
+	"trainernearme/models"
+	"trainernearme/repositories"
+	"trainernearme/services"
+	"trainernearme/utils"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -50,7 +50,7 @@ func TestMain(m *testing.M) {
 			os.Exit(1)
 		}
 		database.DB = client
-		database.DBName = "ironcoach_test_routes"
+		database.DBName = "trainernearme_test_routes"
 	}
 	os.Exit(m.Run())
 }

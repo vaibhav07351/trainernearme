@@ -186,7 +186,7 @@ describe('dates and rest timer', () => {
     expect(await loadRestSeconds('ex1')).toBe(DEFAULT_REST_SECONDS);
     await saveRestSeconds('ex1', 120);
     expect(await loadRestSeconds('ex1')).toBe(120);
-    await AsyncStorage.setItem('ironcoach.rest.ex2', 'abc');
+    await AsyncStorage.setItem('trainernearme.rest.ex2', 'abc');
     expect(await loadRestSeconds('ex2')).toBe(DEFAULT_REST_SECONDS);
   });
 });

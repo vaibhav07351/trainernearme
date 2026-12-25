@@ -55,7 +55,7 @@ func LoadEnv() {
 	}
 
 	log.Fatalf(
-		"No .env file found. Run from ironcoach/backend (tried: %v). Or set ENV=production and inject env vars.",
+		"No .env file found. Run from trainernearme/backend (tried: %v). Or set ENV=production and inject env vars.",
 		tried,
 	)
 }

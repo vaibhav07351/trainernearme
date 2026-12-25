@@ -1,4 +1,4 @@
-# IronCoach hosting from zero
+# TrainerNearMe hosting from zero
 
 A teaching guide for everything we set up: Oracle Cloud → Docker → Caddy → DuckDNS → GitHub Actions.
 
@@ -108,7 +108,7 @@ If the bouncer blocks HTTPS, customers cannot enter even if the kitchen is fine.
 
 **Teaching point:** “Free PaaS” often means *one small slot* or *sleeps when idle*. A free **VM** is like owning a small PC in a data center: more work, more control, many apps.
 
-**Limits that matter for IronCoach (not Oracle):**
+**Limits that matter for TrainerNearMe (not Oracle):**
 
 - **MongoDB Atlas Free** (~512 MB) — usually the real user-count ceiling  
 - **Cloudinary Free** — photo uploads  
@@ -333,7 +333,7 @@ ironcoach.duckdns.org {
 }
 ```
 
-`ironcoach-api` is a **network alias** of the `api` service (DNS inside the compose network), not the public hostname. Caddy must not use the plain service name `api`: Snookit's API also joins this network, a compose service name is an alias on every network the service joins, and Snookit's service is also called `api`, so `api` resolved to both apps and some IronCoach requests got Snookit's 404s.
+`ironcoach-api` is a **network alias** of the `api` service (DNS inside the compose network), not the public hostname. Caddy must not use the plain service name `api`: Snookit's API also joins this network, a compose service name is an alias on every network the service joins, and Snookit's service is also called `api`, so `api` resolved to both apps and some TrainerNearMe requests got Snookit's 404s.
 
 **Certificates:** stored in Docker volume `caddy_data` so they survive container restarts.
 
@@ -431,7 +431,7 @@ Checklist you can teach:
 
 ### Scenario variants
 
-| Scenario | Change from IronCoach |
+| Scenario | Change from TrainerNearMe |
 |----------|------------------------|
 | Node/Python API | Different Dockerfile; same Caddy + Compose pattern |
 | Multiple domains on one VM | Multiple site blocks in Caddyfile / more compose services |
@@ -452,7 +452,7 @@ curl.exe -sS https://ironcoach.duckdns.org/
 ### Logs on server
 
 ```powershell
-ssh -i "D:\Project Apps\ironcoach\Resources\ssh-key-2026-09-22.key" ubuntu@140.245.8.153
+ssh -i "D:\Project Apps\trainernearme\Resources\ssh-key-2026-09-22.key" ubuntu@140.245.8.153
 ```
 
 ```bash
@@ -536,4 +536,4 @@ If you can teach those five answers clearly, you own this setup.
 
 ---
 
-*Written for the IronCoach Oracle migration (Mumbai Always Free Ampere VM + DuckDNS + Atlas + Docker/Caddy + GitHub Actions). Reuse the mental model; swap the app-specific parts for your next project.*
+*Written for the TrainerNearMe Oracle migration (Mumbai Always Free Ampere VM + DuckDNS + Atlas + Docker/Caddy + GitHub Actions). Reuse the mental model; swap the app-specific parts for your next project.*

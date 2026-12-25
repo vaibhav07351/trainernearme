@@ -3,13 +3,13 @@ package services
 import (
 	"crypto/rand"
 	"errors"
-	"ironcoach/models"
-	"ironcoach/repositories"
-	"ironcoach/utils"
 	"log/slog"
 	"math/big"
 	"strings"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
+	"trainernearme/utils"
 
 	"go.mongodb.org/mongo-driver/mongo"
 )

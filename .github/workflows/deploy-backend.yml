@@ -98,7 +98,7 @@ jobs:
             echo "MIN_APP_VERSION=${MIN_APP_VERSION:-1.0.0}"
             echo "LATEST_APP_VERSION=${LATEST_APP_VERSION:-1.0.0}"
             echo "CRITICAL_UPDATE_AFTER=${CRITICAL_UPDATE_AFTER:-}"
-          } > /tmp/ironcoach.env
+          } > /tmp/trainernearme.env
 
       - name: Setup SSH
         env:
@@ -152,7 +152,7 @@ jobs:
             backend/ "${USER}@${HOST}:~/ironcoach-backend/"
 
           scp -i ~/.ssh/oracle.key -o IdentitiesOnly=yes \
-            /tmp/ironcoach.env "${USER}@${HOST}:~/ironcoach-backend/.env.new"
+            /tmp/trainernearme.env "${USER}@${HOST}:~/ironcoach-backend/.env.new"
 
           "${SSH[@]}" "${USER}@${HOST}" \
             "chmod +x ~/ironcoach-backend/deploy/apply.sh && ~/ironcoach-backend/deploy/apply.sh"
@@ -179,11 +179,11 @@ jobs:
 
           # /healthz alone can stay "ok" while every real route 404s, and another app on the VM's
           # Docker network once answered some requests (its /healthz also says "ok"). Check that
-          # GET / is IronCoach's own answer, several times, so a split upstream is caught too.
+          # GET / is TrainerNearMe's own answer, several times, so a split upstream is caught too.
           for i in 1 2 3 4 5 6; do
             root_body="$(curl -sS --max-time 20 "$API/" || true)"
             if [[ "$root_body" != *"TrainerNearMe"* ]]; then
-              echo "smoke: GET / attempt $i was not answered by the IronCoach API: ${root_body:0:120}" >&2
+              echo "smoke: GET / attempt $i was not answered by the TrainerNearMe API: ${root_body:0:120}" >&2
               exit 1
             fi
           done

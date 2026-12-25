@@ -1,8 +1,8 @@
 package services
 
 import (
-	"ironcoach/repositories"
 	"time"
+	"trainernearme/repositories"
 )
 
 // errConsentRequired is returned when a client tries to link with a coach without agreeing to

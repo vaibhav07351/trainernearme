@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"ironcoach/database"
+	"trainernearme/database"
 
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"

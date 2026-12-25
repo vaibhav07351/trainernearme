@@ -45,7 +45,7 @@ func NewImageRepository() *ImageRepository { return sharedImageRepository() }
 // UploadToCloud uploads an image to Cloudinary. The caller's context bounds the request.
 func (r *ImageRepository) UploadToCloud(ctx context.Context, file io.Reader) (string, error) {
 	resp, err := r.cloudinary.Upload.Upload(ctx, file, uploader.UploadParams{
-		Folder:         "ironcoach",
+		Folder:         "trainernearme",
 		ResourceType:   "image",
 		Transformation: "c_limit,w_1080,h_1080",
 	})
@@ -70,8 +70,8 @@ func (r *ImageRepository) DestroyByURL(ctx context.Context, imageURL string) (bo
 var versionSegment = regexp.MustCompile(`^v\d+$`)
 
 // cloudinaryPublicID extracts the public id from a delivery URL such as
-// https://res.cloudinary.com/<cloud>/image/upload/c_limit,w_1080/v1712345/ironcoach/abc.jpg
-// which yields "ironcoach/abc".
+// https://res.cloudinary.com/<cloud>/image/upload/c_limit,w_1080/v1712345/trainernearme/abc.jpg
+// which yields "trainernearme/abc".
 func cloudinaryPublicID(imageURL, cloudName string) (string, bool) {
 	u, err := url.Parse(imageURL)
 	if err != nil || u.Host != "res.cloudinary.com" || cloudName == "" {

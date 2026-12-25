@@ -2,11 +2,11 @@ package routes
 
 import (
 	"context"
-	"ironcoach/database"
-	"ironcoach/middlewares"
 	"log/slog"
 	"net/http"
 	"time"
+	"trainernearme/database"
+	"trainernearme/middlewares"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"

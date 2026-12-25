@@ -3,8 +3,8 @@ package controllers
 import (
 	"net/http"
 
-	"ironcoach/models"
-	"ironcoach/services"
+	"trainernearme/models"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 )

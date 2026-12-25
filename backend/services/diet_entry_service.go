@@ -3,9 +3,9 @@ package services
 import (
 	"errors"
 	"fmt"
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

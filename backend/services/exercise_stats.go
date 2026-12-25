@@ -1,9 +1,9 @@
 package services
 
 import (
-	"ironcoach/models"
 	"math"
 	"sort"
+	"trainernearme/models"
 )
 
 // Pure functions behind the exercise History / Graph tabs, PR flags and progress summaries.

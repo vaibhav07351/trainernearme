@@ -2,9 +2,9 @@ package services
 
 import (
 	"fmt"
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 )
 
 // maxBodySeriesPoints bounds one metric's chart (about three years of weekly measurements, or a

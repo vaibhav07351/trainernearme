@@ -18,7 +18,7 @@ import { fetchAppVersionConfig } from './accountService';
 export type PatchCheck = 'downloaded' | 'none' | 'unsupported';
 
 const PATCH_CHECK_TIMEOUT_MS = 20_000;
-const SNOOZE_KEY = 'ironcoach.update_snooze';
+const SNOOZE_KEY = 'trainernearme.update_snooze';
 
 /** Patches only exist in store/preview builds; never on web, in Expo Go or in development. */
 export function patchesSupported(): boolean {

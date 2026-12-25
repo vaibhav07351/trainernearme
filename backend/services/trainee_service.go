@@ -1,12 +1,12 @@
 package services
 
 import (
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"log/slog"
 	"net/url"
 	"strings"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 )

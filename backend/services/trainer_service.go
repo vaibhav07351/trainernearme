@@ -2,13 +2,13 @@ package services
 
 import (
 	"errors"
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"math"
 	"net/url"
 	"sort"
 	"strings"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

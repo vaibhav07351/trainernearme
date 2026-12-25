@@ -6,7 +6,7 @@ import { inviteCodeFromReferrer } from '../utils/shareLinks';
 import { withTimeout } from '../utils/withTimeout';
 
 /** Play keeps reporting the same referrer for 90 days, so a code is offered until it is tried once. */
-const USED_KEY = 'ironcoach.install_code_used';
+const USED_KEY = 'trainernearme.install_code_used';
 const REFERRER_TIMEOUT_MS = 4000;
 
 /** The coach's invite code this app was installed with, or null. Never throws: it is a shortcut. */

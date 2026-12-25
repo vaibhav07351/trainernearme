@@ -1,8 +1,8 @@
 package services
 
 import (
-	"ironcoach/repositories"
 	"time"
+	"trainernearme/repositories"
 )
 
 // AttendanceService records which days a client turned up for a session.

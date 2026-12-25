@@ -3,9 +3,9 @@ package repositories
 import (
 	"context"
 	"errors"
-	"ironcoach/database"
-	"ironcoach/models"
 	"time"
+	"trainernearme/database"
+	"trainernearme/models"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"

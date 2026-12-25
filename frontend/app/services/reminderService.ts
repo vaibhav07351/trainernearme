@@ -9,8 +9,8 @@ import { planReminders, reminderId } from '../utils/reminderPlan';
  * Workout reminders: notifications this phone schedules for itself, off until the user turns them
  * on. Nothing goes through a server, and no permission is asked before that tap.
  */
-const HOUR_KEY = 'ironcoach.reminder_hour';
-const OFFER_CLOSED_KEY = 'ironcoach.reminder_offer_closed';
+const HOUR_KEY = 'trainernearme.reminder_hour';
+const OFFER_CLOSED_KEY = 'trainernearme.reminder_offer_closed';
 const CHANNEL_ID = 'workout-reminders';
 
 export const remindersSupported = Platform.OS !== 'web';

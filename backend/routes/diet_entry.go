@@ -2,8 +2,8 @@ package routes
 
 import (
 	"github.com/gin-gonic/gin"
-	"ironcoach/controllers"
-	"ironcoach/middlewares"
+	"trainernearme/controllers"
+	"trainernearme/middlewares"
 )
 
 func RegisterDietEntryRoutes(router *gin.Engine) {

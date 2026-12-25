@@ -7,9 +7,9 @@ import (
 	"os"
 	"testing"
 
-	"ironcoach/models"
-	"ironcoach/services"
-	"ironcoach/utils"
+	"trainernearme/models"
+	"trainernearme/services"
+	"trainernearme/utils"
 
 	"github.com/gin-gonic/gin"
 )

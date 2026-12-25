@@ -1,9 +1,9 @@
 package controllers
 
 import (
-	"ironcoach/services"
 	"net/http"
 	"strconv"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 )

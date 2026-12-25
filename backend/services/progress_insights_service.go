@@ -1,10 +1,10 @@
 package services
 
 import (
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"sort"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )

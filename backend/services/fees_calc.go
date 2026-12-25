@@ -1,9 +1,9 @@
 package services
 
 import (
-	"ironcoach/models"
 	"regexp"
 	"sort"
+	"trainernearme/models"
 )
 
 const (

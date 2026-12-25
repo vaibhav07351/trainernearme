@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"ironcoach/models"
-	"ironcoach/repositories"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 )

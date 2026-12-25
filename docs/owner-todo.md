@@ -13,7 +13,7 @@ Last updated: 2026-12-25 (section 11: release 1.2.0 and the store listing). **St
 - [x] **Untrack the committed binaries** (optional but recommended). They are build output and
   bloat the repo; the new `.gitignore` keeps them out from now on. The files stay on disk.
   ```bash
-  cd "/d/Project Apps/ironcoach/ironcoach"
+  cd "/d/Project Apps/trainernearme/trainernearme"
   git rm --cached backend/bin/ironcoach.exe backend/main.exe
   ```
 - [x] **Commit** the work (suggested messages are at the end of each phase in
@@ -74,7 +74,7 @@ These come up in Phase 4/5; listed here so nothing is forgotten.
 
 - [ ] **Install the new dependencies' native code by making a development build.** The new app uses
   native modules (secure storage, Google sign-in) that do not run in Expo Go. From
-  `ironcoach/frontend` in PowerShell 5.1:
+  `trainernearme/frontend` in PowerShell 5.1:
   ```powershell
   npm install
   npx eas-cli login
@@ -115,7 +115,7 @@ These come up in Phase 4/5; listed here so nothing is forgotten.
   imports them any more). They are tracked in git, but their Phase 4 edits are not committed yet,
   so commit first if you want the Phase 4 versions in history. In PowerShell 5.1:
   ```powershell
-  cd "D:\Project Apps\ironcoach\ironcoach\frontend\app\screens"
+  cd "D:\Project Apps\trainernearme\trainernearme\frontend\app\screens"
   Remove-Item DashboardScreen.tsx, ClientHomeScreen.tsx, TraineeDetailScreen.tsx
   ```
 - [ ] **Rebuild the development build** because `expo-store-review` (the Play review prompt) is a
@@ -146,7 +146,7 @@ below needs a real phone.
 - [ ] **Dark mode needs a new build.** `userInterfaceStyle` changed from `light` to `automatic` in
   `app.config.js`; that is native config, so an over-the-air update alone keeps the app light.
   Everything else (fonts, colors, animations, haptics) works over the air on the current build.
-  From `ironcoach/frontend` in PowerShell 5.1:
+  From `trainernearme/frontend` in PowerShell 5.1:
   ```powershell
   npm install
   npx eas-cli build --profile development --platform android
@@ -169,7 +169,7 @@ below needs a real phone.
 - [ ] **Delete `frontend/components/TodayRow.tsx`** if you agree: nothing uses it any more
   (replaced by `ListRow`). It is tracked in git, so it can be recovered. In PowerShell 5.1:
   ```powershell
-  Remove-Item "D:\Project Apps\ironcoach\ironcoach\frontend\components\TodayRow.tsx"
+  Remove-Item "D:\Project Apps\trainernearme\trainernearme\frontend\components\TodayRow.tsx"
   ```
 - [ ] **New store screenshots** once you like it on the phone: the old ones show the cream design.
 - [ ] **(Optional) Light splash screen.** The first second after tapping the app icon (the native
@@ -188,14 +188,14 @@ below needs a real phone.
   curl.exe -s https://snookit.duckdns.org/healthz
   ```
   The first must say "Hello, TrainerNearMe!", the second "ok".
-- [ ] **Redeploy the web app** so the back button fix reaches ironcoach.expo.app (same way you
+- [ ] **Redeploy the web app** so the back button fix reaches trainernearme.expo.app (same way you
   deployed it last time).
 - [ ] **On the phone (web):** open a client, press the phone's back button: you should land on the
   Clients list, not leave the site. Back on the first screen still leaves the site (nothing to go
   back to).
 - [ ] **(Optional, Snookit repo) Rename Snookit's compose service from `api` to `snookit-api`**
   (and the `docker compose ... api` commands in its deploy workflow). Not needed for the fix, but
-  it stops the name `api` from pointing at two apps on IronCoach's network.
+  it stops the name `api` from pointing at two apps on TrainerNearMe's network.
 
 ## 9. FitNotes-style logging, body tracker, progress (2026-11-06)
 
@@ -209,7 +209,7 @@ frontend type-check, lint and 129 tests pass; screens checked on web with mock d
 - [ ] **Then ship the app over the air** (no new native libraries, so no new build is needed),
   the same way as the last update.
 - [ ] **Run the integration tests once against a local MongoDB** (they skip without one). In
-  PowerShell 5.1, from `ironcoach/backend`, with a local mongod on port 27017:
+  PowerShell 5.1, from `trainernearme/backend`, with a local mongod on port 27017:
   ```powershell
   $env:MONGODB_TEST_URI = "mongodb://localhost:27017"
   go test ./services ./routes
@@ -226,9 +226,9 @@ frontend type-check, lint and 129 tests pass; screens checked on web with mock d
   be recovered): the old one-exercise log form, the old 9-chip quick log and the old Weight screen
   (replaced by Exercise, ActivityLogButtons and Body). In PowerShell 5.1:
   ```powershell
-  Remove-Item "D:\Project Apps\ironcoach\ironcoach\frontend\app\screens\AddExerciseFormScreen.tsx"
-  Remove-Item "D:\Project Apps\ironcoach\ironcoach\frontend\components\QuickLogChips.tsx"
-  Remove-Item "D:\Project Apps\ironcoach\ironcoach\frontend\app\screens\ProgressScreen.tsx"
+  Remove-Item "D:\Project Apps\trainernearme\trainernearme\frontend\app\screens\AddExerciseFormScreen.tsx"
+  Remove-Item "D:\Project Apps\trainernearme\trainernearme\frontend\components\QuickLogChips.tsx"
+  Remove-Item "D:\Project Apps\trainernearme\trainernearme\frontend\app\screens\ProgressScreen.tsx"
   ```
   Then ask Claude to remove the `AddExerciseForm` route from `RootNavigator.tsx` and
   `types/navigation.ts`.
@@ -261,7 +261,7 @@ tests pass; frontend type-check, lint and 138 tests pass.
 Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
 
 - [x] **1a. Commit and push 1.2.0** (55fb094). Its deploy failed in the tests, so nothing went live.
-- [x] **1b. Fix pushed and deployed** (bf30cbe). IronCoach, MetroWake and Snookit all answer ok. Keep the
+- [x] **1b. Fix pushed and deployed** (bf30cbe). TrainerNearMe, MetroWake and Snookit all answer ok. Keep the
   MetroWake block in `backend/Caddyfile`: a deploy without it takes MetroWake offline.
 - [x] **2. Legal pages published** on 2026-12-25 with the new texts and the support email.
 - [x] **3. Build 1.2.0** (version code 25), done on 2026-12-25:
@@ -286,3 +286,26 @@ Plan: `../plans/2026-12-25-open-door-and-growth/overview.md`. Do these in order.
 Changed for coaches: a new coach profile is private until the coach turns on "Show my profile to people
 looking for a coach". Before, it was on from the start, which did not match the privacy policy.
 Existing coaches keep their current setting.
+
+## 12. Rename: Iron Coach is now TrainerNearMe everywhere (2026-12-26)
+
+Done in the repo: Go module, imports, program name, photo folder, storage keys, app link prefix, docs.
+Build, vet, backend tests (with `-race`), type-check, lint and 167 app tests pass.
+
+- [ ] **1. Commit and push** the rename.
+- [ ] **2. Rename the GitHub repo** to `trainernearme` (repo page, Settings, Repository name). GitHub
+  forwards the old link, and secrets and variables stay.
+- [ ] **3. Rename the folders** with VS Code, Claude and terminals closed. The script also fixes the key
+  path in agla, trading, snooker and platform, and points git at the new repo name:
+  `../plans/2026-12-26-rename-to-trainernearme/rename-folders.ps1`
+- [ ] **4. Create `trainernearme` on duckdns.org** pointing to 140.245.8.153. Then ask Claude to make the
+  server answer both names and the next app version use the new one. Keep `ironcoach.duckdns.org` until
+  every phone is past 1.2.0: versions 1.1.0 and 1.2.0 call it.
+
+With the next store version, everyone signs in once more, because the saved data on the phone has new names.
+
+Old name kept on purpose:
+- `com.vaibhavbhardwaj.ironcoach`: Google never lets an app change its id.
+- Expo project slug `IronCoach`: builds stop if it does not match the Expo project.
+- Database `ironcoach`, server `ironcoach-api`, `~/ironcoach-backend` and its Docker network: only the
+  owner sees them, and SnookIt and MetroWake are connected to that network.

@@ -1,4 +1,4 @@
-module ironcoach
+module trainernearme
 
 go 1.23.3
 

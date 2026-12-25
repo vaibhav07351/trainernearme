@@ -1,9 +1,9 @@
 package middlewares
 
 import (
-	"ironcoach/services"
 	"log/slog"
 	"net/http"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 )

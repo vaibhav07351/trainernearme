@@ -6,7 +6,7 @@ import { DEFAULT_THEME_PREFERENCE, type ThemePreference } from '@/constants/them
  * The Light / Dark / System choice, saved on this device. Not a secret, so plain AsyncStorage.
  * A missing, unknown or unreadable value means the default (light).
  */
-const PREFERENCE_KEY = 'ironcoach.theme_preference';
+const PREFERENCE_KEY = 'trainernearme.theme_preference';
 
 export function parseThemePreference(raw: string | null): ThemePreference {
   return raw === 'light' || raw === 'dark' || raw === 'system' ? raw : DEFAULT_THEME_PREFERENCE;

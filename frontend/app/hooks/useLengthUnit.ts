@@ -7,7 +7,7 @@ import { DEFAULT_LENGTH_UNIT, type LengthUnit } from '../utils/bodyMetrics';
  * Inches or centimetres for body measurements, saved on this device. One shared value for the
  * whole app: changing it in Account (or on the Body tab) updates every screen using the hook.
  */
-const KEY = 'ironcoach.length_unit';
+const KEY = 'trainernearme.length_unit';
 
 let current: LengthUnit = DEFAULT_LENGTH_UNIT;
 let loadStarted = false;

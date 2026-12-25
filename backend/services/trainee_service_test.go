@@ -3,7 +3,7 @@ package services
 import (
 	"testing"
 
-	"ironcoach/models"
+	"trainernearme/models"
 )
 
 func strp(s string) *string { return &s }

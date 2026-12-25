@@ -1,8 +1,8 @@
 package services
 
 import (
-	"ironcoach/models"
 	"testing"
+	"trainernearme/models"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )

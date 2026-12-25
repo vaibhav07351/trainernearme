@@ -3,11 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"ironcoach/database"
-	"ironcoach/middlewares"
-	"ironcoach/repositories"
-	"ironcoach/routes"
-	"ironcoach/services"
 	"log/slog"
 	"net/http"
 	"os"
@@ -16,6 +11,11 @@ import (
 	"syscall"
 	"time"
 	_ "time/tzdata" // zone data embedded so IANA names work in the minimal container image
+	"trainernearme/database"
+	"trainernearme/middlewares"
+	"trainernearme/repositories"
+	"trainernearme/routes"
+	"trainernearme/services"
 )
 
 // Default proxies trusted to set X-Forwarded-For: Caddy reaches the API over the private Docker
@@ -84,7 +84,7 @@ func main() {
 // this only matters for the Expo web build. Localhost is allowed outside production.
 func allowedOrigins() []string {
 	// The web app moved to trainernearme.expo.app; the old address stays allowed for old links.
-	origins := splitList(envOr("CORS_ALLOWED_ORIGINS", "https://trainernearme.expo.app,https://ironcoach.expo.app"))
+	origins := splitList(envOr("CORS_ALLOWED_ORIGINS", "https://trainernearme.expo.app"))
 	if os.Getenv("ENV") != "production" {
 		origins = append(origins, "http://localhost:8081", "http://localhost:8080")
 	}

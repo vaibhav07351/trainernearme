@@ -2,10 +2,10 @@ package controllers
 
 import (
 	"errors"
-	"ironcoach/middlewares"
-	"ironcoach/services"
 	"log/slog"
 	"net/http"
+	"trainernearme/middlewares"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 )

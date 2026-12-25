@@ -18,7 +18,7 @@ const GOOGLE_IOS_CLIENT_ID = env('EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID', '');
 // iOS is not shipped yet; the plugin only needs a correctly prefixed scheme.
 const GOOGLE_IOS_URL_SCHEME = env(
   'EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME',
-  'com.googleusercontent.apps.ironcoach-ios-not-configured'
+  'com.googleusercontent.apps.trainernearme-ios-not-configured'
 );
 // Public legal pages, each published as its own Google Site (text lives in docs/legal/).
 const PRIVACY_POLICY_URL = env(
@@ -43,7 +43,7 @@ module.exports = {
     runtimeVersion: { policy: 'appVersion' },
     orientation: 'portrait',
     icon: './assets/images/trainernearme-icon.png',
-    scheme: 'ironcoach',
+    scheme: 'trainernearme',
     userInterfaceStyle: 'automatic',
     description: 'Free client manager for personal trainers: clients, workouts, diet and progress. Works for training on your own too.',
     primaryColor: '#07173D',

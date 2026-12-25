@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"io"
-	"ironcoach/repositories"
 	"log/slog"
 	"mime/multipart"
 	"net/http"
 	"time"
+	"trainernearme/repositories"
 )
 
 // MaxImageBytes is the largest image accepted for upload.

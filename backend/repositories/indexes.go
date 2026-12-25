@@ -2,9 +2,9 @@ package repositories
 
 import (
 	"context"
-	"ironcoach/database"
 	"log/slog"
 	"time"
+	"trainernearme/database"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

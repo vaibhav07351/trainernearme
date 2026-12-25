@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const REST_CHOICES = [0, 60, 90, 120, 180] as const;
 export const DEFAULT_REST_SECONDS = 90;
 
-const key = (exerciseId: string): string => `ironcoach.rest.${exerciseId}`;
+const key = (exerciseId: string): string => `trainernearme.rest.${exerciseId}`;
 
 /** The rest time chosen for an exercise on this device (default 90 s). */
 export async function loadRestSeconds(exerciseId: string): Promise<number> {

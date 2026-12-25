@@ -1,10 +1,10 @@
 package services
 
 import (
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"sort"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 )
 
 // maxWeightEntries bounds the weight history returned for charts (about a year of daily entries).

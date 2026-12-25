@@ -1,10 +1,10 @@
 package services
 
 import (
-	"ironcoach/models"
 	"strconv"
 	"strings"
 	"time"
+	"trainernearme/models"
 )
 
 const (

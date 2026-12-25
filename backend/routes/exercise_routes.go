@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"ironcoach/controllers"
-	"ironcoach/middlewares"
+	"trainernearme/controllers"
+	"trainernearme/middlewares"
 
 	"github.com/gin-gonic/gin"
 )

@@ -8,10 +8,10 @@ func TestCloudinaryPublicID(t *testing.T) {
 		wantID string
 		wantOK bool
 	}{
-		{"https://res.cloudinary.com/demo/image/upload/v1712345/ironcoach/abc.jpg", "ironcoach/abc", true},
-		{"https://res.cloudinary.com/demo/image/upload/c_limit,w_1080,h_1080/v1712345/ironcoach/abc.jpg", "ironcoach/abc", true},
+		{"https://res.cloudinary.com/demo/image/upload/v1712345/trainernearme/abc.jpg", "trainernearme/abc", true},
+		{"https://res.cloudinary.com/demo/image/upload/c_limit,w_1080,h_1080/v1712345/trainernearme/abc.jpg", "trainernearme/abc", true},
 		{"https://res.cloudinary.com/demo/image/upload/abc.png", "abc", true},
-		{"https://res.cloudinary.com/other-cloud/image/upload/v1/ironcoach/abc.jpg", "", false},
+		{"https://res.cloudinary.com/other-cloud/image/upload/v1/trainernearme/abc.jpg", "", false},
 		{"https://lh3.googleusercontent.com/a/photo.jpg", "", false},
 		{"not a url", "", false},
 	}

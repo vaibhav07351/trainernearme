@@ -1,9 +1,9 @@
 package services
 
 import (
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"log/slog"
+	"trainernearme/models"
+	"trainernearme/repositories"
 )
 
 // dataCleaner deletes a trainee (client record) and everything that belongs to it. It is shared

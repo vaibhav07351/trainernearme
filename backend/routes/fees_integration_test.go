@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"ironcoach/database"
-	"ironcoach/middlewares"
-	"ironcoach/models"
-	"ironcoach/repositories"
-	"ironcoach/services"
+	"trainernearme/database"
+	"trainernearme/middlewares"
+	"trainernearme/models"
+	"trainernearme/repositories"
+	"trainernearme/services"
 )
 
 func asInt(v interface{}) int64 {

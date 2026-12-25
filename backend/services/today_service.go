@@ -1,11 +1,11 @@
 package services
 
 import (
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"log/slog"
 	"sort"
 	"time"
+	"trainernearme/models"
+	"trainernearme/repositories"
 )
 
 const (

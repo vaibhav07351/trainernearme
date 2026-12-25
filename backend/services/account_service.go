@@ -2,9 +2,9 @@ package services
 
 import (
 	"errors"
-	"ironcoach/models"
-	"ironcoach/repositories"
 	"log/slog"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"

@@ -10,7 +10,7 @@ import type { AuthResponse, PublicUser } from '../types/auth';
 import { deviceTimeZone } from '../utils/date';
 
 // The profile is not secret; it is cached so the app can open offline.
-const USER_CACHE_KEY = 'ironcoach.user';
+const USER_CACHE_KEY = 'trainernearme.user';
 
 export type AuthState =
   | { status: 'loading' }

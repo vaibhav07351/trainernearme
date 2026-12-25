@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"ironcoach/models"
+	"trainernearme/models"
 )
 
 func gymInput(workouts ...models.Workout) models.WorkoutLogInput {

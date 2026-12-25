@@ -1,9 +1,9 @@
 package services
 
 import (
-	"ironcoach/models"
 	"testing"
 	"time"
+	"trainernearme/models"
 )
 
 func sessionsPkg(start string, n int) models.Package {

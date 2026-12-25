@@ -7,7 +7,7 @@ import * as SecureStore from 'expo-secure-store';
  * web has no secure store, so it falls back to AsyncStorage (localStorage).
  * The token is also cached in memory so every request does not hit storage.
  */
-const TOKEN_KEY = 'ironcoach.session_token';
+const TOKEN_KEY = 'trainernearme.session_token';
 
 let cached: string | null | undefined;
 

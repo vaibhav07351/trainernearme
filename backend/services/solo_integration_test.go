@@ -5,9 +5,9 @@ import (
 	"sync"
 	"testing"
 
-	"ironcoach/database"
-	"ironcoach/models"
-	"ironcoach/repositories"
+	"trainernearme/database"
+	"trainernearme/models"
+	"trainernearme/repositories"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"

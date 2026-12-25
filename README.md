@@ -63,7 +63,7 @@
 ## 📁 Project Structure
 
 ```
-ironcoach/
+trainernearme/
 ├── backend/                    # Go backend server
 │   ├── cmd/                   # Application entry points
 │   ├── controllers/           # HTTP request handlers
@@ -102,8 +102,8 @@ Make sure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/ironcoach.git
-   cd ironcoach/backend
+   git clone https://github.com/yourusername/trainernearme.git
+   cd trainernearme/backend
    ```
 
 2. **Install dependencies**
@@ -214,10 +214,10 @@ yarn test
 ### Backend Deployment
 ```bash
 # Build the application
-go build -o bin/ironcoach cmd/main.go
+go build -o bin/trainernearme cmd/main.go
 
 # Run in production
-./bin/ironcoach
+./bin/trainernearme
 ```
 
 ### Frontend Deployment (Expo)
@@ -246,7 +246,7 @@ We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.
 
 ## 🙏 Acknowledgments
 
-- Thanks to all contributors who have helped me shape IronCoach
+- Thanks to all contributors who have helped me shape TrainerNearMe
 - Inspired by the fitness community and the need for better training tools
 - Built with ❤️ for trainers and fitness enthusiasts
 

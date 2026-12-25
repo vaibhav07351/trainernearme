@@ -3,11 +3,11 @@ package repositories
 import (
 	"context"
 	"fmt"
-	"ironcoach/database"
-	"ironcoach/models"
 	"log"
 	"regexp"
 	"time"
+	"trainernearme/database"
+	"trainernearme/models"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"

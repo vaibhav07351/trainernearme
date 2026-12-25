@@ -1,12 +1,12 @@
 package middlewares
 
 import (
-	"ironcoach/models"
-	"ironcoach/services"
-	"ironcoach/utils"
 	"log/slog"
 	"net/http"
 	"strings"
+	"trainernearme/models"
+	"trainernearme/services"
+	"trainernearme/utils"
 
 	"github.com/gin-gonic/gin"
 )

@@ -8,17 +8,17 @@ for the owner. The text below is the original brief, kept for history.
 
 # Phase 5 handoff (start Phase 5 in a fresh chat from this file)
 
-How to start: open a new Claude Code chat in `D:\Project Apps\ironcoach`, then say:
-"Read ironcoach/docs/phase5-handoff.md and ironcoach/docs/relaunch-plan.md, then plan and
+How to start: open a new Claude Code chat in `D:\Project Apps\trainernearme`, then say:
+"Read trainernearme/docs/phase5-handoff.md and trainernearme/docs/relaunch-plan.md, then plan and
 implement Phase 5." Rules in the user's global and project CLAUDE.md apply (no commits, no
 deletions without asking, plans go in files, owner actions go in docs/owner-todo.md).
 
 ## State at the end of Phase 4 (2026-10-24)
 
-- Backend (Go, `ironcoach/backend`): hardened, DB-backed authorization, trainers keyed by user id,
+- Backend (Go, `trainernearme/backend`): hardened, DB-backed authorization, trainers keyed by user id,
   per-user time zones, account deletion, typed errors, indexes, CI test gate. All tests pass
   (`MONGODB_TEST_URI=mongodb://127.0.0.1:27099 go test ./...` needs a local mongod; see below).
-- Frontend (Expo, `ironcoach/frontend`): new foundation (HTTP client, secure token, native Google
+- Frontend (Expo, `trainernearme/frontend`): new foundation (HTTP client, secure token, native Google
   sign-in, state-driven navigation, design system, account screen). `npm run verify` is green:
   tsc 0 errors, lint 0, Jest 22 tests, Android bundle builds. Not run on a device yet.
 - Production database was cleared (no users). No migrations exist.

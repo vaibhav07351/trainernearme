@@ -1,4 +1,4 @@
-# Deploy IronCoach API (Oracle Always Free)
+# Deploy TrainerNearMe API (Oracle Always Free)
 
 Automatic path: **push to `master` or `main`** → GitHub Actions syncs `backend/` to the VM → rebuilds containers.
 
@@ -76,7 +76,7 @@ No more manual `scp` for normal updates.
 
 ```powershell
 scp -i "PATH\ssh-key-2026-09-22.key" -r `
-  "PATH\ironcoach\backend" `
+  "PATH\trainernearme\backend" `
   ubuntu@ORACLE_IP:~/ironcoach-backend
 ```
 

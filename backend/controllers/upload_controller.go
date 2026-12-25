@@ -2,9 +2,9 @@ package controllers
 
 import (
 	"errors"
-	"ironcoach/services"
 	"log"
 	"net/http"
+	"trainernearme/services"
 
 	"github.com/gin-gonic/gin"
 )
